@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState } from "react";
 
 import { CalendarEvent } from "../types";
+import { NowIndicator } from "./NowIndicator";
 import { SimpleEventCard } from "./SimpleEventCard";
 import { useDragSelection, DragSelection } from "../hooks/useDragSelection";
 import { cn } from "../utils/cn";
@@ -35,7 +36,7 @@ export function WeeklyView({
   onDayClick,
   onEventClick,
   onTimeSlotSelect,
-  dayStartHour = 7,
+  dayStartHour = 0,
 }: WeeklyViewProps) {
   const today = new Date();
 
@@ -55,24 +56,23 @@ export function WeeklyView({
   const TIME_SLOT_HEIGHT = 60;
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Now indicator state
   const [nowPosition, setNowPosition] = useState<number | null>(null);
+  const [nowTime, setNowTime] = useState(() => new Date());
 
   useEffect(() => {
     const updatePosition = () => {
       const now = new Date();
+      setNowTime(now);
       setNowPosition(getTimePosition(now, dayStartHour, HOUR_HEIGHT));
     };
 
     updatePosition();
-    const interval = setInterval(updatePosition, 60000); // Update every minute
+    const interval = setInterval(updatePosition, 30000);
     return () => clearInterval(interval);
-  }, [dayStartHour, HOUR_HEIGHT]);
+  }, [dayStartHour]);
 
   const handleDragComplete = (selection: DragSelection) => {
-    if (onTimeSlotSelect) {
-      onTimeSlotSelect(selection.startDate, selection.startHour, selection.endHour);
-    }
+    onTimeSlotSelect?.(selection.startDate, selection.startHour, selection.endHour);
   };
 
   const {
@@ -87,34 +87,16 @@ export function WeeklyView({
     onDragComplete: handleDragComplete,
     timeSlotHeight: TIME_SLOT_HEIGHT,
     hourHeight: HOUR_HEIGHT,
-    dayStartHour: dayStartHour,
+    dayStartHour,
   });
 
   return (
     <div
-      className="border-border bg-card shadow-border/10 overflow-hidden rounded-2xl border shadow-xl transition-all duration-300"
+      className="border-neutral-5 bg-neutral-1 overflow-hidden rounded-[10px] border shadow-sm"
       dir="rtl"
     >
-      {/* Week Header - Enhanced with gradients and modern styling */}
-      <div className="border-border from-card to-muted/50 grid grid-cols-8 border-b-2 bg-linear-to-b">
-        {/* Empty cell for time column */}
-        <div className="border-border from-muted to-muted/50 border-l bg-linear-to-br p-3">
-          <div className="flex h-full items-center justify-center">
-            <svg
-              className="text-muted-foreground h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={1.5}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-          </div>
-        </div>
+      <div className="bg-neutral-2 border-neutral-5 grid grid-cols-8 border-b">
+        <div className="border-neutral-5 border-l" />
         {weekDates.map((date, index) => {
           const persianDate = gregorianToPersian(date);
           const isToday = isSameDay(date, today);
@@ -126,12 +108,8 @@ export function WeeklyView({
             <div
               key={`weekday-${date.getTime()}`}
               className={cn(
-                "group border-border relative cursor-pointer border-l px-3 py-4 text-center transition-all duration-300",
-                isToday
-                  ? "bg-linear-to-br from-blue-500 via-blue-600 to-indigo-700 text-white shadow-lg shadow-blue-500/30"
-                  : "bg-card hover:bg-primary/5 hover:shadow-md",
-                isHoliday && !isToday && "bg-linear-to-br from-red-50 to-rose-50",
-                isFriday && !isToday && !isHoliday && "bg-muted/50"
+                "border-neutral-5 flex h-[108px] cursor-pointer flex-col items-center justify-center gap-1 border-l px-2 py-4 text-center",
+                (isFriday || isHoliday) && !isToday && "bg-dustred-1"
               )}
               tabIndex={0}
               role="button"
@@ -140,72 +118,54 @@ export function WeeklyView({
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
                   if (onDayClick) onDayClick(date);
-                  else if (onDateClick) onDateClick(date);
+                  else onDateClick?.(date);
                 }
               }}
               onClick={() => {
                 if (onDayClick) onDayClick(date);
-                else if (onDateClick) onDateClick(date);
+                else onDateClick?.(date);
               }}
             >
-              {/* Top accent bar for today */}
-              {isToday && (
-                <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-yellow-300 via-amber-400 to-yellow-300"></div>
-              )}
-
-              {/* Weekday name */}
-              <div
+              <span
                 className={cn(
-                  "text-[11px] font-bold tracking-wider uppercase",
-                  isToday
-                    ? "text-white/90"
-                    : isHoliday
-                      ? "text-red-600"
-                      : isFriday
-                        ? "text-red-500"
-                        : "text-gray-400 group-hover:text-blue-600"
+                  "w-full text-center text-sm font-medium",
+                  isFriday || isHoliday ? "text-dustred-5" : "text-neutral-10"
                 )}
               >
                 {PERSIAN_WEEKDAYS_SHORT[index]}
-              </div>
+              </span>
 
-              {/* Day number */}
-              <div className="mt-3 flex items-center justify-center">
-                <div
-                  className={cn(
-                    "flex h-11 w-11 items-center justify-center text-2xl font-black transition-all duration-300",
-                    isToday
-                      ? "rounded-full bg-white text-blue-600 shadow-lg ring-4 ring-blue-400/20"
-                      : "rounded-xl group-hover:bg-blue-100 group-hover:text-blue-600",
-                    !isToday && (isHoliday ? "text-red-600" : "text-gray-800")
-                  )}
-                >
-                  {englishToPersianNumbers(persianDate.day.toString())}
-                </div>
-              </div>
+              <span
+                className={cn(
+                  "flex h-5 min-w-5 items-center justify-center text-sm font-medium",
+                  isToday && "bg-neutral-10 text-neutral-1 rounded-full px-1.5",
+                  !isToday && (isFriday || isHoliday) && "text-dustred-5",
+                  !isToday && !isFriday && !isHoliday && "text-neutral-10"
+                )}
+              >
+                {englishToPersianNumbers(persianDate.day.toString())}
+              </span>
 
-              {/* Holiday name badge */}
               {holidayName && (
-                <div
-                  className={cn(
-                    "mx-auto mt-2 max-w-full truncate rounded-full px-2 py-0.5 text-[10px] leading-tight font-medium",
-                    isToday
-                      ? "bg-white/20 text-white backdrop-blur-sm"
-                      : "bg-red-100 text-red-700"
-                  )}
+                <span
+                  className="bg-dustred-5 text-neutral-1 max-w-full truncate rounded-full px-2 text-[10px] leading-5"
                   title={holidayName}
                 >
                   {holidayName}
-                </div>
+                </span>
               )}
             </div>
           );
         })}
       </div>
 
-      <div className="scrollbar-thin scrollbar-track-gray-100 scrollbar-thumb-gray-300 max-h-[600px] overflow-auto">
+      <div
+        className="max-h-[600px] [scrollbar-width:none] overflow-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+        dir="ltr"
+      >
         <div
           className="grid grid-cols-8"
+          dir="rtl"
           ref={containerRef}
           data-calendar-container
           onMouseMove={
@@ -214,103 +174,68 @@ export function WeeklyView({
           onMouseUp={handleMouseUp}
           onMouseLeave={handleMouseLeave}
         >
-          {/* Time Column */}
-          <div className="border-l border-gray-100 bg-linear-to-b from-gray-50 to-white">
-            {timeSlots.map((slot, index) => (
+          <div className="border-neutral-5 border-l">
+            {timeSlots.map((slot) => (
               <div
                 key={slot}
-                className={cn(
-                  "flex h-[60px] items-start justify-center border-b border-gray-100 pt-1 transition-colors",
-                  index % 2 === 0 ? "bg-gray-50/30" : "bg-white"
-                )}
+                className="border-neutral-5 flex h-[60px] items-start justify-center border-b pt-1"
               >
-                <span className="rounded-md bg-white px-2 py-0.5 text-xs font-semibold text-gray-500 shadow-sm ring-1 ring-gray-100">
+                <span className="text-neutral-7 text-xs leading-none whitespace-nowrap">
                   {englishToPersianNumbers(slot)}
                 </span>
               </div>
             ))}
           </div>
 
-          {/* Day Columns */}
           {weekDates.map((date) => {
             const dayEvents = getEventsForDate(date);
             const dateStr = dateToString(date);
             const isToday = isSameDay(date, today);
+            const isFriday = (date.getDay() + 1) % 7 === 6;
+            const isHoliday = isOfficialHoliday(date);
 
             return (
               <div
                 key={`day-${date.getTime()}`}
                 className={cn(
-                  "relative border-l border-gray-100",
-                  isToday && "bg-blue-50/20"
+                  "border-neutral-5 relative border-l",
+                  (isFriday || isHoliday) && "bg-dustred-1/40"
                 )}
               >
-                {/* Time Slots */}
-                {timeSlots.map((slot, index) => {
-                  const hour = parseInt(slot.split(":")[0]);
+                {timeSlots.map((slot) => {
+                  const hour = parseInt(slot.split(":")[0], 10);
                   return (
                     <div
                       key={slot}
-                      className={cn(
-                        "group relative h-[60px] cursor-pointer border-b border-gray-100 transition-all duration-150",
-                        "hover:bg-linear-to-r hover:from-blue-50/50 hover:to-transparent",
-                        "focus:bg-blue-50 focus:ring-2 focus:ring-blue-500/20 focus:outline-none focus:ring-inset",
-                        index % 2 === 0 ? "bg-gray-50/10" : "bg-white"
-                      )}
+                      className="border-neutral-5 hover:bg-primary-1/40 group relative h-[60px] cursor-pointer border-b"
                       tabIndex={0}
                       role="button"
                       aria-label={`${slot} - برای انتخاب کلیک کنید`}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" || e.key === " ") {
                           e.preventDefault();
-                          if (onDateClick) onDateClick(date);
+                          onDateClick?.(date);
                         }
                       }}
                       onMouseDown={(e) => {
-                        const target = e.currentTarget;
-                        handleMouseDown(e, date, hour, target);
+                        handleMouseDown(e, date, hour, e.currentTarget);
                       }}
                       onClick={() => {
-                        if (!isDragging && onDateClick) {
-                          onDateClick(date);
-                        }
+                        if (!isDragging) onDateClick?.(date);
                       }}
                     >
-                      {/* 15 minute markers */}
-                      <div className="absolute top-1/4 right-0 h-px w-2 bg-gray-200 transition-colors group-hover:bg-blue-300" />
-                      <div className="absolute top-1/4 left-0 h-px w-2 bg-gray-200 transition-colors group-hover:bg-blue-300" />
-
-                      {/* 30 minute dashed divider */}
-                      <div className="absolute inset-x-2 top-1/2 border-t border-dashed border-gray-100 transition-colors group-hover:border-blue-200" />
-
-                      {/* 45 minute markers */}
-                      <div className="absolute top-3/4 right-0 h-px w-2 bg-gray-200 transition-colors group-hover:bg-blue-300" />
-                      <div className="absolute top-3/4 left-0 h-px w-2 bg-gray-200 transition-colors group-hover:bg-blue-300" />
-
-                      {/* Hover indicator */}
-                      <div className="absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100">
-                        <div className="absolute inset-y-0 right-0 w-0.5 bg-linear-to-b from-blue-400 to-blue-600" />
-                      </div>
+                      <div className="bg-neutral-5/30 absolute inset-x-0 top-1/4 h-px" />
+                      <div className="bg-neutral-5/50 absolute inset-x-0 top-1/2 h-px" />
+                      <div className="bg-neutral-5/30 absolute inset-x-0 top-3/4 h-px" />
                     </div>
                   );
                 })}
 
-                {/* Events Overlay */}
                 <div className="pointer-events-none absolute inset-0">
-                  {/* Now Indicator - Enhanced */}
                   {isToday && nowPosition !== null && nowPosition >= 0 && (
-                    <div
-                      className="pointer-events-none absolute right-0 left-0 z-20"
-                      style={{ top: `${nowPosition}px` }}
-                    >
-                      <div className="h-0.5 w-full bg-linear-to-r from-red-500 via-rose-500 to-red-500 shadow-lg shadow-red-500/30" />
-                      <div className="absolute -top-2 -right-2 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 shadow-lg ring-2 shadow-red-500/50 ring-white">
-                        <div className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
-                      </div>
-                    </div>
+                    <NowIndicator top={nowPosition} currentTime={nowTime} showTimeBadge />
                   )}
 
-                  {/* Drag preview - Enhanced */}
                   {isDragging &&
                     dragSelection &&
                     dragSelection.startDate.getTime() === date.getTime() &&
@@ -322,13 +247,11 @@ export function WeeklyView({
                           height: `${dragPreview.height}px`,
                         }}
                       >
-                        <div className="h-full w-full rounded-xl border-2 border-dashed border-blue-400 bg-linear-to-br from-blue-100/80 to-blue-200/60 backdrop-blur-sm" />
+                        <div className="border-primary-4 bg-primary-1/70 h-full w-full rounded-[10px] border-2 border-dashed" />
                       </div>
                     )}
 
-                  {/* Events - Enhanced with Overlapping Layout */}
                   {(() => {
-                    // Calculate overlapping layouts for all events in this day
                     const eventLayouts = calculateOverlapLayout(
                       dayEvents.map((e) => ({
                         id: e.id,
@@ -351,7 +274,6 @@ export function WeeklyView({
                           className="pointer-events-auto"
                           style={{
                             ...style,
-                            // Override right with left for proper column ordering in RTL
                             right: `calc(${layout.left}% + 4px)`,
                             left: undefined,
                             width: `calc(${layout.width}% - ${layout.totalColumns > 1 ? 6 : 8}px)`,
@@ -360,7 +282,7 @@ export function WeeklyView({
                         >
                           <SimpleEventCard
                             event={event}
-                            onClick={() => onEventClick && onEventClick(event, dateStr)}
+                            onClick={() => onEventClick?.(event, dateStr)}
                             compact
                           />
                         </div>

@@ -5,7 +5,7 @@ import {
   AdmissionStepsRuleDescriptionFieldName,
   AdmissionStepsRulesFormType,
 } from "@pages/Dormitory/Admission/_shared/helper/components/AdmissionStepsRulesContent/@types/@admissionStepsRulesContent";
-import { ADMISSION_DETAIL_MOCK_DATA } from "@pages/Dormitory/Admission/_shared/helper/mock/admissionDetailMockData";
+import { ADMISSION_DETAIL_MOCK_DATA } from "@pages/Dormitory/Admission/_shared/helper/mock/admissionDetailMock";
 import { RESERVABLE_CAPACITY_TYPE } from "@pages/Dormitory/Admission/_shared/util";
 
 export const rulesContentData = ADMISSION_DETAIL_MOCK_DATA;

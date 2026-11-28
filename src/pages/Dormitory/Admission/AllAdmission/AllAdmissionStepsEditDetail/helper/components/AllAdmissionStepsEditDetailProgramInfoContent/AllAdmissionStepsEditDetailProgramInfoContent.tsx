@@ -14,7 +14,7 @@ import { DORMITORY_ALL_ADMISSION_PROGRAM_DETAIL_PAGE_ROUTE } from "@infra/router
 import { REQUIRED_RULE } from "@infra/validation/validationSchema";
 import { ReservableCapacityType } from "@pages/Dormitory/Admission/_shared/@types/@admissionDetail";
 import AdmissionRadioCard from "@pages/Dormitory/Admission/_shared/helper/components/AdmissionRadioCard/AdmissionRadioCard";
-import { ADMISSION_DETAIL_MOCK_DATA } from "@pages/Dormitory/Admission/_shared/helper/mock/admissionDetailMockData";
+import { ADMISSION_DETAIL_MOCK_DATA } from "@pages/Dormitory/Admission/_shared/helper/mock/admissionDetailMock";
 import {
   MY_ADMISSION_DETAIL_TABS,
   RESERVABLE_CAPACITY_TYPE,

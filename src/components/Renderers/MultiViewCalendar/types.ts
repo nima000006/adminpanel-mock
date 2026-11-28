@@ -14,8 +14,10 @@ export interface CalendarEvent {
     startDate?: string; // YYYY-MM-DD format
     endDate?: string; // YYYY-MM-DD format
   };
-  color?: string; // Hex color for the event
+  color?: string; // Hex color for the event card accent
   description?: string;
+  /** Extra line under delivery time (e.g. "۲ غذا") */
+  meta?: string;
 }
 
 export type CalendarView = "daily" | "weekly" | "monthly";

@@ -1,6 +1,5 @@
 /** Shared typed mocks for general option APIs. */
 
-import type { GetAllBranchesResponse, IdTitle } from "../../@generalTypes/@generalTypes";
 import {
   BRANCH_OPTIONS,
   CITY_OPTIONS,
@@ -8,6 +7,8 @@ import {
   FIELD_OPTIONS,
   PROVINCE_OPTIONS,
 } from "@infra/mock/referenceMocks";
+
+import type { GetAllBranchesResponse, IdTitle } from "../../@generalTypes/@generalTypes";
 
 export const GET_ALL_BRANCHES_RESPONSE_MOCK: GetAllBranchesResponse = BRANCH_OPTIONS;
 

@@ -99,7 +99,7 @@ const PreviewCard = ({
 const ComponentGallery = () => {
   const [form] = Form.useForm();
   const [buttonMessage, setButtonMessage] = useState("برای آزمایش، یک دکمه را بزنید.");
-  const [selectedSegment, setSelectedSegment] = useState<string | number>("active");
+  const [selectedSegment, setSelectedSegment] = useState<unknown>("active");
   const [activeTab, setActiveTab] = useState("profile");
   const [currentPage, setCurrentPage] = useState(1);
   const [actionMessage, setActionMessage] = useState("هنوز عملیاتی انتخاب نشده است.");
@@ -147,6 +147,82 @@ const ComponentGallery = () => {
           </p>
         </div>
         <CustomTag color="processing">۲۴ پیش‌نمایش تعاملی</CustomTag>
+      </div>
+
+      <CustomDivider text="تقویم و نمودارها" />
+      <div className="component-preview-grid">
+        <PreviewCard
+          title="MultiViewCalendar"
+          description="تقویم شمسی روزانه، هفتگی و ماهانه با رویدادهای آزمایشی قابل انتخاب"
+          wide
+        >
+          <div className="component-calendar-preview">
+            <MultiViewCalendar
+              events={calendarEvents}
+              initialView="weekly"
+              initialDate={new Date(2026, 10, 25)}
+              dayStartHour={7}
+              onEventClick={(event) =>
+                setActionMessage(`رویداد «${event.title ?? "بدون عنوان"}» انتخاب شد.`)
+              }
+              onDateClick={(date) =>
+                setActionMessage(`تاریخ ${date.toLocaleDateString("fa-IR")} انتخاب شد.`)
+              }
+              onTimeSlotSelect={(_, startHour, endHour) =>
+                setActionMessage(`بازه ساعت ${startHour} تا ${endHour} انتخاب شد.`)
+              }
+            />
+          </div>
+          <span className="component-preview-feedback">{actionMessage}</span>
+        </PreviewCard>
+
+        <PreviewCard
+          title="CustomChart / Bar"
+          description="نمودار ستونی درخواست‌های ماهانه"
+        >
+          <CustomChart
+            type="bar"
+            data={{
+              series: [{ data: [24, 38, 31, 46, 52], label: "درخواست‌ها" }],
+              xAxis: [
+                {
+                  data: ["تیر", "مرداد", "شهریور", "مهر", "آبان"],
+                  scaleType: "band",
+                },
+              ],
+            }}
+            config={{ height: 280, grid: { horizontal: true } }}
+          />
+        </PreviewCard>
+
+        <PreviewCard title="CustomChart / Line" description="روند رضایت کاربران">
+          <CustomChart
+            type="line"
+            data={{
+              series: [{ data: [71, 76, 74, 82, 88], label: "رضایت" }],
+              xAxis: [{ data: [1, 2, 3, 4, 5] }],
+            }}
+            config={{ height: 280, grid: { horizontal: true }, colors: ["#52c41a"] }}
+          />
+        </PreviewCard>
+
+        <PreviewCard title="CustomChart / Pie" description="توزیع وضعیت درخواست‌ها" wide>
+          <CustomChart
+            type="pie"
+            data={{
+              series: [
+                {
+                  data: [
+                    { id: 0, value: 48, label: "تایید شده" },
+                    { id: 1, value: 32, label: "در انتظار" },
+                    { id: 2, value: 20, label: "رد شده" },
+                  ],
+                },
+              ],
+            }}
+            config={{ height: 300, colors: ["#52c41a", "#faad14", "#ff4d4f"] }}
+          />
+        </PreviewCard>
       </div>
 
       <Form
@@ -309,82 +385,6 @@ const ComponentGallery = () => {
         </div>
       </Form>
 
-      <CustomDivider text="تقویم، فرم پویا و نمودارها" />
-      <div className="component-preview-grid">
-        <PreviewCard
-          title="MultiViewCalendar"
-          description="تقویم شمسی روزانه، هفتگی و ماهانه با رویدادهای آزمایشی قابل انتخاب"
-          wide
-        >
-          <div className="component-calendar-preview">
-            <MultiViewCalendar
-              events={calendarEvents}
-              initialView="weekly"
-              initialDate={new Date(2026, 10, 25)}
-              dayStartHour={7}
-              onEventClick={(event) =>
-                setActionMessage(`رویداد «${event.title ?? "بدون عنوان"}» انتخاب شد.`)
-              }
-              onDateClick={(date) =>
-                setActionMessage(`تاریخ ${date.toLocaleDateString("fa-IR")} انتخاب شد.`)
-              }
-              onTimeSlotSelect={(_, startHour, endHour) =>
-                setActionMessage(`بازه ساعت ${startHour} تا ${endHour} انتخاب شد.`)
-              }
-            />
-          </div>
-          <span className="component-preview-feedback">{actionMessage}</span>
-        </PreviewCard>
-
-        <PreviewCard
-          title="CustomChart / Bar"
-          description="نمودار ستونی درخواست‌های ماهانه"
-        >
-          <CustomChart
-            type="bar"
-            data={{
-              series: [{ data: [24, 38, 31, 46, 52], label: "درخواست‌ها" }],
-              xAxis: [
-                {
-                  data: ["تیر", "مرداد", "شهریور", "مهر", "آبان"],
-                  scaleType: "band",
-                },
-              ],
-            }}
-            config={{ height: 280, grid: { horizontal: true } }}
-          />
-        </PreviewCard>
-
-        <PreviewCard title="CustomChart / Line" description="روند رضایت کاربران">
-          <CustomChart
-            type="line"
-            data={{
-              series: [{ data: [71, 76, 74, 82, 88], label: "رضایت" }],
-              xAxis: [{ data: [1, 2, 3, 4, 5] }],
-            }}
-            config={{ height: 280, grid: { horizontal: true }, colors: ["#52c41a"] }}
-          />
-        </PreviewCard>
-
-        <PreviewCard title="CustomChart / Pie" description="توزیع وضعیت درخواست‌ها" wide>
-          <CustomChart
-            type="pie"
-            data={{
-              series: [
-                {
-                  data: [
-                    { id: 0, value: 48, label: "تایید شده" },
-                    { id: 1, value: 32, label: "در انتظار" },
-                    { id: 2, value: 20, label: "رد شده" },
-                  ],
-                },
-              ],
-            }}
-            config={{ height: 300, colors: ["#52c41a", "#faad14", "#ff4d4f"] }}
-          />
-        </PreviewCard>
-      </div>
-
       <CustomDivider text="نمایشگرها و بازخوردها" />
       <div className="component-preview-grid">
         <PreviewCard title="CustomAlert" description="چهار وضعیت بازخورد سامانه" wide>
@@ -495,12 +495,12 @@ const ComponentGallery = () => {
             />
             <SingleVerticalWithCol
               label="تعداد درخواست"
-              value={24}
+              value={"24"}
               icon={<PiCheckCircle />}
             />
             <SingleVerticalWithCol
               label="مبلغ اعتبار"
-              value={1250000}
+              value={"1250000"}
               isPrice
               symbol="ریال"
             />

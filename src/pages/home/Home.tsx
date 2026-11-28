@@ -121,6 +121,7 @@ const Home = () => {
   return (
     <>
       <div className="home-page-container flex flex-col gap-6">
+        <ComponentGallery />
         {/* دسترسی سریع داشبورد */}
         <Div
           loading={isGetReportsLoading}
@@ -229,8 +230,6 @@ const Home = () => {
             ))}
           </Div>
         </div>
-
-        <ComponentGallery />
       </div>
 
       {isFoodDrawerOpen?.isOpen && (

@@ -115,20 +115,20 @@
   --dustred-5: #ff4d4f;
   --magenta-1: #fff0f6;
 
-  /* customized utils (used mostly inside the multi view calendar) HSL Variables (referenced by util classes) */
-  --background: 0 0% 100%;
-  --foreground: 222.2 84% 4.9%;
-  --card: 0 0% 100%;
-  --card-foreground: 222.2 84% 4.9%;
-  --primary: 221.2 83.2% 53.3%;
-  --primary-foreground: 210 40% 98%;
-  --muted: 210 40% 96.1%;
-  --muted-foreground: 215.4 16.3% 46.9%;
-  --accent: 210 40% 96.1%;
-  --accent-foreground: 222.2 47.4% 11.2%;
-  --border: 214.3 31.8% 91.4%;
-  --input: 214.3 31.8% 91.4%;
-  --ring: 221.2 83.2% 53.3%;
+  /* customized utils (used mostly inside the multi view calendar) */
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --primary: #1890ff;
+  --primary-foreground: #ffffff;
+  --muted: #f5f5f5;
+  --muted-foreground: #8c8c8c;
+  --accent: #f5f5f5;
+  --accent-foreground: #141414;
+  --border: #d9d9d9;
+  --input: #d9d9d9;
+  --ring: #1890ff;
   --radius: 0.5rem;
   --custom-alert: #e9eef8;
 }
@@ -249,6 +249,21 @@
   --magenta-1: #291321; /* was #fff0f6 → magenta bg */
 
   --custom-alert: #1a2540;
+
+  /* MultiViewCalendar utils — dark */
+  --background: #1e1e1e;
+  --foreground: #fafafa;
+  --card: #1e1e1e;
+  --card-foreground: #fafafa;
+  --primary: #177ddc;
+  --primary-foreground: #ffffff;
+  --muted: #2d2d2d;
+  --muted-foreground: #a6a6a6;
+  --accent: #2d2d2d;
+  --accent-foreground: #fafafa;
+  --border: #424242;
+  --input: #424242;
+  --ring: #177ddc;
 }
 
 /* Global body styles  */
@@ -427,55 +442,55 @@ body {
 @layer utilities {
   /* Background utilities */
   .bg-background {
-    background-color: hsl(var(--background));
+    background-color: var(--background);
   }
   .bg-foreground {
-    background-color: hsl(var(--foreground));
+    background-color: var(--foreground);
   }
   .bg-card {
-    background-color: hsl(var(--card));
+    background-color: var(--card);
   }
   .bg-primary {
-    background-color: hsl(var(--primary));
+    background-color: var(--primary);
   }
   .bg-muted {
-    background-color: hsl(var(--muted));
+    background-color: var(--muted);
   }
   .bg-accent {
-    background-color: hsl(var(--accent));
+    background-color: var(--accent);
   }
 
   /* Text utilities */
   .text-foreground {
-    color: hsl(var(--foreground));
+    color: var(--foreground);
   }
   .text-card-foreground {
-    color: hsl(var(--card-foreground));
+    color: var(--card-foreground);
   }
   .text-primary {
-    color: hsl(var(--primary));
+    color: var(--primary);
   }
   .text-primary-foreground {
-    color: hsl(var(--primary-foreground));
+    color: var(--primary-foreground);
   }
   .text-muted-foreground {
-    color: hsl(var(--muted-foreground));
+    color: var(--muted-foreground);
   }
   .text-accent-foreground {
-    color: hsl(var(--accent-foreground));
+    color: var(--accent-foreground);
   }
 
   /* Border utilities */
   .border-input {
-    border-color: hsl(var(--input));
+    border-color: var(--input);
   }
   .border-primary {
-    border-color: hsl(var(--primary));
+    border-color: var(--primary);
   }
 
   /* Focus ring utilities */
   .ring-primary {
-    --tw-ring-color: hsl(var(--primary));
+    --tw-ring-color: var(--primary);
   }
 }
 

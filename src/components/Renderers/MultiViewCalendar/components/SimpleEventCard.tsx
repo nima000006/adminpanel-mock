@@ -1,7 +1,5 @@
 import React from "react";
 
-import { IoTimeOutline, IoRepeatOutline } from "react-icons/io5";
-
 import { CalendarEvent } from "../types";
 import { cn } from "../utils/cn";
 import { englishToPersianNumbers } from "../utils/persian-date";
@@ -15,41 +13,107 @@ interface SimpleEventCardProps {
   showBadge?: boolean;
 }
 
+type TagStyle = { bg: string; border: string; text: string };
+
+const MEAL_TAG_STYLES: Record<string, TagStyle> = {
+  صبحانه: {
+    bg: "var(--primary-1)",
+    border: "var(--primary-4)",
+    text: "var(--primary-6)",
+  },
+  ناهار: {
+    bg: "var(--yellow-1)",
+    border: "var(--yellow-3)",
+    text: "var(--yellow)",
+  },
+  شام: {
+    bg: "var(--green-1)",
+    border: "var(--green-3)",
+    text: "var(--green-6)",
+  },
+  سحری: {
+    bg: "var(--dustred-1)",
+    border: "var(--dustred-2)",
+    text: "var(--dustred-6)",
+  },
+  افطاری: {
+    bg: "var(--dustred-1)",
+    border: "var(--dustred-2)",
+    text: "var(--dustred-6)",
+  },
+};
+
+const DEFAULT_TAG: TagStyle = {
+  bg: "var(--primary-1)",
+  border: "var(--primary-4)",
+  text: "var(--primary-6)",
+};
+
+function getTagStyle(title?: string): TagStyle {
+  if (!title) return DEFAULT_TAG;
+  const match = Object.keys(MEAL_TAG_STYLES).find((key) => title.includes(key));
+  return match ? MEAL_TAG_STYLES[match] : DEFAULT_TAG;
+}
+
+function resolveColorToRgba(color: string, alpha: number): string {
+  if (color.startsWith("var(")) {
+    return color;
+  }
+
+  const normalized = color.replace("#", "");
+  const full =
+    normalized.length === 3
+      ? normalized
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : normalized;
+
+  if (full.length !== 6 || Number.isNaN(parseInt(full, 16))) {
+    return color;
+  }
+
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
 export function SimpleEventCard({
   event,
   onClick,
   showTime = true,
   compact = false,
   className = "",
-  showBadge = false,
 }: SimpleEventCardProps) {
-  const eventColor = event.color || "#3b82f6"; // Default blue-500
-
-  // Determine event status based on time
-  const now = new Date();
-  const currentTime = `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`;
-  const isActive = currentTime >= event.startTime && currentTime <= event.endTime;
+  const eventColor = event.color || "var(--teal-6)";
+  const tagStyle = getTagStyle(event.title);
+  const start = englishToPersianNumbers(event.startTime);
+  const end = englishToPersianNumbers(event.endTime);
+  const isCssVar = eventColor.startsWith("var(");
 
   return (
     <div
+      dir="rtl"
       className={cn(
-        "group relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-xl border-0 transition-all duration-300",
-        "hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-xl",
-        "focus:ring-2 focus:ring-offset-2 focus:outline-none",
+        "relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-[10px] border border-solid p-2 transition-shadow",
+        "focus-visible:ring-primary-4 hover:shadow-md focus:outline-none focus-visible:ring-2",
         className
       )}
-      style={
-        {
-          background: `linear-gradient(135deg, ${eventColor}15 0%, ${eventColor}08 100%)`,
-          boxShadow: `0 4px 16px -4px ${eventColor}30, inset 0 1px 0 ${eventColor}20`,
-          "--tw-ring-color": eventColor,
-        } as React.CSSProperties
-      }
+      style={{
+        borderColor: isCssVar ? eventColor : resolveColorToRgba(eventColor, 0.45),
+        backgroundImage: isCssVar
+          ? `linear-gradient(155deg, color-mix(in srgb, ${eventColor} 25%, transparent) 0%, color-mix(in srgb, ${eventColor} 20%, transparent) 100%)`
+          : `linear-gradient(155deg, ${resolveColorToRgba(eventColor, 0.25)} 0%, ${resolveColorToRgba(eventColor, 0.2)} 100%)`,
+        boxShadow: isCssVar
+          ? `0px 4px 16px -4px color-mix(in srgb, ${eventColor} 35%, transparent)`
+          : `0px 4px 16px -4px ${resolveColorToRgba(eventColor, 0.35)}`,
+      }}
       onClick={onClick}
       role="button"
       tabIndex={0}
-      aria-label={`${event.title || "رویداد"} از ${englishToPersianNumbers(event.startTime)} تا ${englishToPersianNumbers(event.endTime)}${event.recurring ? ` - ${event.recurring.type === "weekly" ? "هفتگی" : "ماهانه"}` : ""}`}
-      title={`${event.title} (${englishToPersianNumbers(event.startTime)} - ${englishToPersianNumbers(event.endTime)})`}
+      aria-label={`${event.title || "رویداد"} از ${start} تا ${end}`}
+      title={`${event.title || "بدون عنوان"} (${start} - ${end})`}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
@@ -57,110 +121,51 @@ export function SimpleEventCard({
         }
       }}
     >
-      {/* Accent Bar with gradient (Right side for RTL) */}
-      <div
-        className="absolute top-0 right-0 bottom-0 w-1 transition-all duration-300 group-hover:w-1.5"
-        style={{
-          background: `linear-gradient(to bottom, ${eventColor}, ${eventColor}cc)`,
-          boxShadow: `2px 0 8px ${eventColor}40`,
-        }}
-      />
-
-      {/* Glass morphism overlay on hover */}
-      <div
-        className="pointer-events-none absolute inset-0 rounded-xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{
-          background: `linear-gradient(135deg, ${eventColor}10, transparent 50%, ${eventColor}05)`,
-        }}
-      />
-
-      {/* Content Container */}
       <div
         className={cn(
-          "relative flex flex-col px-3 py-2",
-          compact ? "gap-0.5" : "gap-1.5"
+          "relative z-10 flex w-full flex-col items-start",
+          compact ? "gap-1" : "gap-2"
         )}
       >
-        {/* Header: Time & Status Indicators */}
-        <div className="flex items-center justify-between">
-          {showTime && (
-            <div
-              className={cn(
-                "flex items-center gap-1.5 rounded-full px-2 py-0.5 font-semibold backdrop-blur-sm",
-                compact ? "text-[10px]" : "text-xs"
-              )}
-              style={{
-                backgroundColor: `${eventColor}15`,
-                color: eventColor,
-              }}
-            >
-              <IoTimeOutline className={compact ? "text-[10px]" : "text-xs"} />
-              <span className="tracking-tight">
-                {englishToPersianNumbers(event.startTime)}
-                {!compact && (
-                  <span className="opacity-60">
-                    {" "}
-                    ← {englishToPersianNumbers(event.endTime)}
-                  </span>
-                )}
-              </span>
-            </div>
-          )}
-
-          {/* Status/Recurring Indicators */}
-          <div className="flex items-center gap-1.5">
-            {event.recurring && (
-              <div
-                className="flex items-center justify-center rounded-full p-1"
-                style={{ backgroundColor: `${eventColor}15` }}
-                title={
-                  event.recurring.type === "weekly" ? "رویداد هفتگی" : "رویداد ماهانه"
-                }
-              >
-                <IoRepeatOutline style={{ color: eventColor }} size={compact ? 10 : 12} />
-              </div>
-            )}
-            {showBadge && isActive && (
-              <span className="relative flex h-2.5 w-2.5">
-                <span
-                  className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-75"
-                  style={{ backgroundColor: eventColor }}
-                ></span>
-                <span
-                  className="relative inline-flex h-2.5 w-2.5 rounded-full ring-2 ring-white"
-                  style={{ backgroundColor: eventColor }}
-                ></span>
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Title with better typography */}
-        <h3
-          className={cn(
-            "truncate leading-tight font-bold text-gray-800 transition-colors",
-            compact ? "text-xs" : "text-sm",
-            "group-hover:text-gray-900"
-          )}
+        <span
+          className="inline-flex min-h-5 items-center justify-center rounded px-1 text-sm whitespace-nowrap"
+          style={{
+            backgroundColor: tagStyle.bg,
+            border: `1px solid ${tagStyle.border}`,
+            color: tagStyle.text,
+          }}
         >
           {event.title || "بدون عنوان"}
-        </h3>
+        </span>
 
-        {/* Description (Only if not compact) */}
-        {!compact && event.description && (
-          <p className="line-clamp-2 text-xs leading-relaxed text-gray-500 group-hover:text-gray-600">
-            {event.description}
+        {showTime && (
+          <div
+            className={cn(
+              "flex w-full flex-row items-center justify-start gap-1",
+              compact ? "text-[11px]" : "text-xs"
+            )}
+          >
+            <span className="text-neutral-9 shrink-0 whitespace-nowrap">ساعت تحویل</span>
+            <span
+              dir="ltr"
+              className="text-neutral-12 shrink-0 overflow-hidden text-ellipsis whitespace-nowrap"
+            >
+              {start} - {end}
+            </span>
+          </div>
+        )}
+
+        {(event.meta || (!compact && event.description)) && (
+          <p
+            className={cn(
+              "text-neutral-12 m-0 w-full overflow-hidden text-start text-ellipsis whitespace-nowrap",
+              compact ? "text-[11px]" : "text-xs"
+            )}
+          >
+            {event.meta || event.description}
           </p>
         )}
       </div>
-
-      {/* Bottom gradient accent on hover */}
-      <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{
-          background: `linear-gradient(to right, transparent, ${eventColor}60, transparent)`,
-        }}
-      />
     </div>
   );
 }

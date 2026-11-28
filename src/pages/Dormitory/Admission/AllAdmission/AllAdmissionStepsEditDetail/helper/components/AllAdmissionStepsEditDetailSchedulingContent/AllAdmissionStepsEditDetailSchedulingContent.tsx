@@ -18,7 +18,7 @@ import { REQUIRED_RULE } from "@infra/validation/validationSchema";
 import { ScheduleType } from "@pages/Dormitory/Admission/_shared/@types/@admissionDetail";
 import AdmissionRadioCard from "@pages/Dormitory/Admission/_shared/helper/components/AdmissionRadioCard/AdmissionRadioCard";
 import AdmissionSwitchAlert from "@pages/Dormitory/Admission/_shared/helper/components/AdmissionSwitchAlert/AdmissionSwitchAlert";
-import { ADMISSION_DETAIL_MOCK_DATA } from "@pages/Dormitory/Admission/_shared/helper/mock/admissionDetailMockData";
+import { ADMISSION_DETAIL_MOCK_DATA } from "@pages/Dormitory/Admission/_shared/helper/mock/admissionDetailMock";
 import {
   MY_ADMISSION_DETAIL_TABS,
   SCHEDULE_TYPE,

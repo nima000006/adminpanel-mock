@@ -12,7 +12,7 @@ import AdmissionDetailProgramTabs from "@pages/Dormitory/Admission/_shared/helpe
 import AdmissionDetailRulesContent from "@pages/Dormitory/Admission/_shared/helper/components/AdmissionDetailRulesContent/AdmissionDetailRulesContent";
 import AdmissionDetailSchedulingContent from "@pages/Dormitory/Admission/_shared/helper/components/AdmissionDetailSchedulingContent/AdmissionDetailSchedulingContent";
 import AdmissionDetailSettingsContent from "@pages/Dormitory/Admission/_shared/helper/components/AdmissionDetailSettingsContent/AdmissionDetailSettingsContent";
-import { ADMISSION_DETAIL_MOCK_DATA } from "@pages/Dormitory/Admission/_shared/helper/mock/admissionDetailMockData";
+import { ADMISSION_DETAIL_MOCK_DATA } from "@pages/Dormitory/Admission/_shared/helper/mock/admissionDetailMock";
 import ActiveAdmissionDetailCapacitiesContent from "@pages/Dormitory/Admission/_shared/pages/ActiveAdmissionDetail/helper/components/ActiveAdmissionDetailCapacitiesContent/ActiveAdmissionDetailCapacitiesContent";
 import ActiveAdmissionDetailStatisticsContent from "@pages/Dormitory/Admission/_shared/pages/ActiveAdmissionDetail/helper/components/ActiveAdmissionDetailStatisticsContent/ActiveAdmissionDetailStatisticsContent";
 import ActiveAdmissionDetailSummary from "@pages/Dormitory/Admission/_shared/pages/ActiveAdmissionDetail/helper/components/ActiveAdmissionDetailSummary/ActiveAdmissionDetailSummary";

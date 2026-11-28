@@ -46,7 +46,7 @@ import {
   getCapacitiesBulkTransferLabel,
   getCapacitiesCreationTabAlertMessage,
 } from "@pages/Dormitory/Admission/_shared/helper/components/AdmissionStepsCapacitiesContent/helper/util";
-import { ADMISSION_DETAIL_MOCK_DATA } from "@pages/Dormitory/Admission/_shared/helper/mock/admissionDetailMockData";
+import { ADMISSION_DETAIL_MOCK_DATA } from "@pages/Dormitory/Admission/_shared/helper/mock/admissionDetailMock";
 import {
   CapacitiesMode,
   hasActiveCapacitiesFilter,

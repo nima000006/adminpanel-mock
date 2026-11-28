@@ -54,6 +54,14 @@
     "**/*.cy.ts",
     "cypress"
   ],
-  "exclude": ["node_modules", "dist", "dev-dist", "stats.html"],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "dev-dist",
+    "stats.html",
+    // The mock generator emits standalone sample skeletons. Imports still type-check.
+    "src/pages/**/helper/mock/*MockData.ts",
+    "src/pages/**/helpers/mock/*MockData.ts"
+  ],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

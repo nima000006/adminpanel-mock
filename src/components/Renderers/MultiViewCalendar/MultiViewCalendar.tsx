@@ -27,6 +27,12 @@ export interface MultiViewCalendarProps {
   /** Callback when a time slot is selected by dragging */
   onTimeSlotSelect?: (date: Date, startHour: number, endHour: number) => void;
 
+  /** Callback when calendar settings button is clicked */
+  onSettingsClick?: () => void;
+
+  /** Show calendar settings button */
+  showSettingsButton?: boolean;
+
   /** Initial view mode */
   initialView?: CalendarView;
 
@@ -49,29 +55,26 @@ export function MultiViewCalendar({
   onDateClick,
   onDayClick,
   onTimeSlotSelect,
+  onSettingsClick,
+  showSettingsButton = true,
   initialView = "weekly",
   initialDate = new Date(),
-  dayStartHour = 7,
+  dayStartHour = 0,
   showTodayButton = true,
   className = "",
 }: MultiViewCalendarProps) {
   const [currentDate, setCurrentDate] = useState<Date>(initialDate);
   const [view, setView] = useState<CalendarView>(initialView);
-  // const [settings] = useState<CalendarSettings>({ dayStartHour });
 
-  // Helper function to get events for a specific date
   const getEventsForDate = (date: Date): CalendarEvent[] => {
     const dateStr = dateToString(date);
 
     return events.filter((event) => {
-      // Single date events
       if (event.date) {
         return event.date === dateStr;
       }
 
-      // Recurring events
       if (event.recurring) {
-        // Check if event should be shown on this date
         if (
           !shouldShowRecurringEvent(
             event.recurring.startDate,
@@ -82,16 +85,14 @@ export function MultiViewCalendar({
           return false;
         }
 
-        // Check day of week for weekly recurring
         if (
           event.recurring.type === "weekly" &&
           event.recurring.dayOfWeek !== undefined
         ) {
-          const dayOfWeek = (date.getDay() + 1) % 7; // Convert to Persian week
+          const dayOfWeek = (date.getDay() + 1) % 7;
           return dayOfWeek === event.recurring.dayOfWeek;
         }
 
-        // Check day of month for monthly recurring
         if (
           event.recurring.type === "monthly" &&
           event.recurring.dayOfMonth !== undefined
@@ -104,7 +105,6 @@ export function MultiViewCalendar({
     });
   };
 
-  // Navigation handlers
   const handlePrevious = () => {
     setCurrentDate((prev) => {
       const newDate = new Date(prev);
@@ -145,22 +145,17 @@ export function MultiViewCalendar({
   };
 
   const handleEventClickInternal = (event: CalendarEvent, dateStr?: string) => {
-    if (onEventClick) {
-      onEventClick(event, dateStr);
-    }
+    onEventClick?.(event, dateStr);
   };
 
   const handleDateClickInternal = (date: Date) => {
-    if (onDateClick) {
-      onDateClick(date);
-    }
+    onDateClick?.(date);
   };
 
   const handleDayClickInternal = (date: Date) => {
     if (onDayClick) {
       onDayClick(date);
     } else {
-      // Default behavior: switch to daily view
       setCurrentDate(date);
       setView("daily");
     }
@@ -168,7 +163,7 @@ export function MultiViewCalendar({
 
   return (
     <div
-      className={`mx-auto flex w-full max-w-7xl flex-col gap-4 p-1! font-[DanaFaNum]! ${className}`}
+      className={`mx-auto flex w-full max-w-7xl flex-col gap-4 font-[DanaFaNum]! ${className}`}
       role="application"
       aria-label="تقویم فارسی"
     >
@@ -180,9 +175,9 @@ export function MultiViewCalendar({
         onToday={handleToday}
         onViewChange={handleViewChange}
         showTodayButton={showTodayButton}
+        showSettingsButton={showSettingsButton}
+        onSettingsClick={onSettingsClick}
       />
-
-      {/* TODO: Import and use the view components after copying them */}
 
       {view === "monthly" && (
         <MonthlyView

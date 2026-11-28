@@ -12,7 +12,7 @@ import {
   AdmissionCapacityBuildingItem,
   AdmissionCapacityUnitItem,
 } from "@pages/Dormitory/Admission/_shared/@types/@admissionDetail";
-import { ADMISSION_DETAIL_MOCK_DATA } from "@pages/Dormitory/Admission/_shared/helper/mock/admissionDetailMockData";
+import { ADMISSION_DETAIL_MOCK_DATA } from "@pages/Dormitory/Admission/_shared/helper/mock/admissionDetailMock";
 import { RESERVABLE_CAPACITY_TYPE } from "@pages/Dormitory/Admission/_shared/util";
 import {
   CapacitiesEditPriceFormType,

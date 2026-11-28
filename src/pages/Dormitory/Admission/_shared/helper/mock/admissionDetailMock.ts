@@ -1,5 +1,5 @@
 import {
-  AdmissionDetailMockData,
+  type AdmissionDetailMockData,
   RENEWAL_FINANCIAL_SETTING,
 } from "@pages/Dormitory/Admission/_shared/@types/@admissionDetail";
 import {

@@ -18,7 +18,7 @@ import {
   AdmissionStepsSettingsProgramInfo,
   RenewalCapacitySegment,
 } from "@pages/Dormitory/Admission/_shared/helper/components/AdmissionStepsSettingsContent/@types/@admissionStepsSettingsContent";
-import { ADMISSION_DETAIL_MOCK_DATA } from "@pages/Dormitory/Admission/_shared/helper/mock/admissionDetailMockData";
+import { ADMISSION_DETAIL_MOCK_DATA } from "@pages/Dormitory/Admission/_shared/helper/mock/admissionDetailMock";
 import {
   RESERVABLE_CAPACITY_TYPE,
   SCHEDULE_TYPE,
