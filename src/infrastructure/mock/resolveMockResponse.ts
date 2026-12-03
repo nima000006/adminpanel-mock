@@ -1,4 +1,7 @@
-import { MENU_ITEMS_MOCK } from "@components/Layout/SideBar/helper/mock/menuMockData";
+import { MENU_ITEMS_MOCK } from "../../components/Layout/SideBar/helper/mock/menuMockData";
+
+import { getDemoLookup } from "./demoLookups";
+import { getDemoRecords } from "./demoRecords";
 
 import {
   createMockLoginResponse,
@@ -55,6 +58,7 @@ const includesAny = (url: string, needles: string[]): boolean =>
   needles.some((n) => url.toLowerCase().includes(n.toLowerCase()));
 
 const isOptionListUrl = (url: string): boolean =>
+  !/\/(?:advance(?:d)?-?filter|search|list|detail|view|count|banner|[0-9]+)(?:\/|$)/i.test(url) &&
   includesAny(url, [
     "/enums/",
     "enum",
@@ -86,9 +90,6 @@ const isOptionListUrl = (url: string): boolean =>
     "select",
     "options",
     "lookup",
-    "basicinformation",
-    "basic-info",
-    "basicinfo",
   ]);
 
 const resolveOptionList = (url: string): unknown => {
@@ -215,24 +216,22 @@ const resolveListOrDetail = (url: string, method: string): unknown => {
     ];
   }
 
-  if (isOptionListUrl(url)) {
-    return resolveOptionList(url);
-  }
-
   if (url.toLowerCase().includes("shortcut/all")) {
     return [];
   }
 
   // Detail-ish single resource
-  if (/\/\d+(\?|$)/.test(url) || url.toLowerCase().includes("detail")) {
+  const detailId = url.match(/\/(?:mock-)?(\d+)$/)?.[1];
+  if (detailId || url.toLowerCase().includes("detail")) {
     return {
-      ...createMockDetail(),
-      ...MOCK_USER_INFO,
+      ...createMockDetail(detailId ? Number(detailId) : 1),
       branchTitle: "شعبه تهران",
       amount: 100000,
       currency: "IRR",
     };
   }
+
+  if (isOptionListUrl(url)) return resolveOptionList(url);
 
   // Default list/page payload — covers most table screens
   const rows = [1, 2, 3, 4, 5].map((id) => createMockListRow(id));
@@ -270,10 +269,24 @@ export async function resolveMockResponse(args: string | FetchArgs): Promise<unk
   const url = getUrl(args);
   const method = getMethod(args);
   const body = getBody(args);
+  const request = new URL(url, "https://demo.invalid/");
+  const path = request.pathname.toLowerCase().replace(/\/$/, "");
 
   const authResult = resolveAuth(url, method, body);
   if (authResult !== undefined) {
     return authResult;
+  }
+
+  if (typeof args !== "string" && args.params) {
+    for (const [key, value] of Object.entries(args.params)) {
+      if (value !== undefined && value !== null) request.searchParams.set(key, String(value));
+    }
+  }
+  const records = getDemoRecords(path, method, request.searchParams, body);
+  if (records !== undefined) return records;
+  if (method === "GET") {
+    const options = getDemoLookup(path, request.searchParams);
+    if (options !== undefined) return options;
   }
 
   if (method === "DELETE") {
@@ -281,9 +294,6 @@ export async function resolveMockResponse(args: string | FetchArgs): Promise<unk
   }
 
   if (method === "POST" || method === "PUT" || method === "PATCH") {
-    if (isOptionListUrl(url)) {
-      return resolveOptionList(url);
-    }
     // Many list endpoints are POST with filter body
     const hasPaginationBody = Boolean(
       body &&
@@ -319,5 +329,5 @@ export async function resolveMockResponse(args: string | FetchArgs): Promise<unk
     return 1;
   }
 
-  return resolveListOrDetail(url, method);
+  return resolveListOrDetail(path, method);
 }

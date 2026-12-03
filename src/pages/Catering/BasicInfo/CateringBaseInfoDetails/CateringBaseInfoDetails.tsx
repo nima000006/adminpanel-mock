@@ -295,6 +295,7 @@ const CateringBaseInfoDetails = () => {
         }
       />
       <CustomTable<CateringBaseInfoDetailsRecord>
+        mockEmptyFallback={false}
         dataSource={dataSource}
         loading={isGetBasicInfoFoodsListLoading}
         columns={CateringBaseInfoDetailsTableModel({

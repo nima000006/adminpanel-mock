@@ -145,6 +145,7 @@ const AllWalletsListUsersTab = () => {
           leftSide={<CustomButton disabled={true}>خروجی اکسل</CustomButton>}
         />
         <CustomTable<PersonalWalletsRecordDataType>
+          mockEmptyFallback={false}
           dataSource={dataSource?.content}
           rowKey="uuid"
           columns={AllWalletsListUsersTableListModel()}

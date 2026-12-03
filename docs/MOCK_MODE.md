@@ -1,57 +1,33 @@
-# Mock mode
+# Admin Panel demo mode
 
-Local development runs without the live API gateway by default.
+The portfolio build uses fictional records and does not send dashboard requests
+to a university gateway. Keep `VITE_USE_MOCK=true` on this project. It is
+not an administrative system and must not be used with real student data.
 
-## Flag
+## Explore the demo
 
-No local environment file is required. Mock mode is enabled whenever
-`VITE_USE_MOCK` is omitted or set to `true`. Restart Vite after changing it.
+- Sign in with **ورود با حساب نمونه** to explore the mock staff dashboard without
+  creating an account.
+- To test sign-up, use a fictional email such as `reviewer@example.org` and a
+  fresh test-only password. Then sign in with those details. No email, OTP, or
+  recovery message is sent. Your session is valid only for this demo.
+- Browse the modules from the sidebar: dropdowns, searches, lists, and actions
+  use sample fixtures. Simulated actions do not change institutional records.
+- To configure the separately hosted account database or test the auth routes
+  locally, see [Isolated demo auth setup](../scripts/demo-db/README.md).
 
-When enabled, `customBaseQuery` returns fixtures from `src/infrastructure/mock/` instead of calling `VITE_API_BASE_URL`.
+The web app needs access to its same-origin `/api/demo-auth` endpoint. Plain
+Vite preview serves the static frontend only and does not run Vercel functions.
 
-## Mock admin account
+## Mock implementation
 
-| Field                        | Value                    |
-| ---------------------------- | ------------------------ |
-| **Username / national code** | `0012345678`             |
-| **Password**                 | `Mock@1234`              |
-| **OTP**                      | any code (e.g. `123456`) |
+`customBaseQuery` routes business requests to fixtures in
+`src/infrastructure/mock/`. The demo-specific option and record collections are
+in `demoLookups.ts` and `demoRecords.ts`; the resolver also retains the generic
+fixtures for other mock endpoints. Empty filtered results remain empty on
+routes with typed fixtures. No gateway credentials should be configured for this
+deployment.
 
-### Sign-in flow
-
-1. Open the app → redirected to sign-in
-2. Enter username `0012345678` and password `Mock@1234`
-3. Enter any OTP on the next step
-4. Pick the mock admin staff if prompted
-5. Sidebar loads from `MENU_ITEMS_MOCK`
-
-Implementation: `src/infrastructure/mock/mockAuth.ts`.
-
-## What is mocked
-
-| Layer                                          | Behavior                       |
-| ---------------------------------------------- | ------------------------------ |
-| Auth (OTP, staff login, user-info, menu)       | Dedicated fixtures             |
-| Token refresh                                  | Local mock tokens              |
-| Option / enum / branch / province / city lists | `referenceMocks.ts` heuristics |
-| List / filter / page endpoints                 | Sample page with 5 rows        |
-| Mutations (POST/PUT/PATCH/DELETE)              | Success (`1` / `true`)         |
-
-Resolver: `src/infrastructure/mock/resolveMockResponse.ts` (URL + method heuristics).
-
-## Disable mock mode
-
-```env
-VITE_USE_MOCK=false
-```
-
-Then point `VITE_API_BASE_URL` at a real gateway. This explicit `false` value is
-required to prevent an accidental live request from this mock workspace.
-
-## Adding better fixtures
-
-1. Prefer enriching `referenceMocks.ts` or auth/menu mocks
-2. Or extend `resolveMockResponse.ts` with a URL-specific branch
-3. Optional: regenerate typed skeletons with `npm run generate:mocks`
-
-> Mock credentials are for local UI only — never use against staging/production.
+The server-side Postgres database stores demo accounts and attempt windows only.
+Panel records remain mocked. Do not copy a live gateway connection or real records
+into this workspace.

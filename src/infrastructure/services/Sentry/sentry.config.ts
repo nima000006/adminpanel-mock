@@ -1,5 +1,7 @@
 import * as Sentry from "@sentry/react";
 
+import { isMockMode } from "@infra/mock/mockMode";
+
 export const initializeSentry = () => {
   const environment = import.meta.env.VITE_URL_NAME;
   const dsn = import.meta.env.VITE_URL_SENTRY_DSN;
@@ -8,7 +10,7 @@ export const initializeSentry = () => {
   const enabledEnvironments = ["UAT", "PRODUCTION"];
   const isSentryEnabled = enabledEnvironments.includes(environment);
 
-  if (!isSentryEnabled) {
+  if (isMockMode() || !isSentryEnabled) {
     // Sentry is disabled in LOCAL, DEV, and STAGING environments
     return { reactErrorHandler: () => () => {} };
   }
