@@ -18,6 +18,8 @@ import ToolBox from "@components/Renderers/ToolBox/ToolBox";
 import { jalaliToGregorianWithoutZ } from "@infra/helpers/DatePickerFix/utils/jalaliToGregorianWithoutZ";
 import useTitle from "@infra/helpers/GeneralHelpers/useTitle/useTitle";
 import manualPaginationConfig from "@infra/helpers/TableHelpers/config/manualPagination";
+import { isMockMode } from "@infra/mock/mockMode";
+import { selectDefaultValueGenerator } from "@infra/helpers/utils";
 import useQueryParams from "@infra/hooks/useQueryParams";
 import { NoUndefinedRangeValueType } from "@infra/models/modules/GeneralTypes/GeneralTypes";
 import { useLazyGetMyBusinessAccountingBranchQuery } from "@infra/states/redux/Apis/business/business/businessApi";
@@ -129,6 +131,12 @@ const MyBusinessTurnOverList = () => {
     setToDate(end.toISOString());
 
     form.setFieldsValue({
+      ...(isMockMode()
+        ? {
+            branch: selectDefaultValueGenerator({ id: 10, title: "شعبه تهران" }),
+            service: selectDefaultValueGenerator({ id: 2, title: "تغذیه", name: "FOOD" }),
+          }
+        : {}),
       rangeDate: [
         moment(defaultRange.start).locale("fa"),
         moment(defaultRange.end).locale("fa"),
@@ -391,7 +399,7 @@ const MyBusinessTurnOverList = () => {
               />
               <CustomTable<GetMyBusinessAccountingListTurnOver>
                 dataSource={tableData ? tableData : []}
-                rowKey="id"
+                rowKey="uuid"
                 loading={myBranchTurnOverListLoading}
                 columns={column}
                 pagination={manualPaginationConfig({

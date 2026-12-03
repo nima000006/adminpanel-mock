@@ -150,6 +150,24 @@ function seedFor(context: FixtureContext, request: FixtureRequest): Seed {
   };
 }
 
+const financeKinds: Record<string, [string, string][]> = {
+  documentreason: [
+    ["SALES_INVOICE", "فروش خدمات"],
+    ["PAYMENT_VOUCHER", "تسویه"],
+    ["REFUND", "عودت وجه"],
+    ["PARTNERSHIP_COMMISSION", "کارمزد شراکت"],
+  ],
+  documenttype: [
+    ["CREDIT", "بستانکار"],
+    ["DEBIT", "بدهکار"],
+  ],
+  samimservice: [
+    ["FOOD", "تغذیه"],
+    ["ROOM", "خوابگاه"],
+    ["SHOP", "فروشگاه"],
+  ],
+};
+
 function demoText(key: string, parent: string, seed: Seed, index: number): string {
   const field = key.toLowerCase();
   const status = statusFor(seed);
@@ -171,6 +189,11 @@ function demoText(key: string, parent: string, seed: Seed, index: number): strin
       ? "12:30"
       : "2026-11-25T10:00:00";
   if (/token|secret|password/i.test(key)) return "";
+  if (seed.reducerPath === "accounting/api" || seed.reducerPath === "api/financial") {
+    const kind = financeKinds[parent.toLowerCase()];
+    if (kind && (field === "name" || field === "title"))
+      return choose(kind, index)[field === "name" ? 0 : 1];
+  }
   if (seed.reducerPath === "api/wallet") {
     if (field === "moneytype") return "FIAT";
     if (field === "transactiontype") return index % 2 ? "DEPOSIT" : "WITHDRAW";
