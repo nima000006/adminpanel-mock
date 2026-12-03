@@ -71,3 +71,6 @@ lerna-debug.log*
 .env
 .env.*
 !.env.example
+
+# Keep the root dependency graph reproducible for the demo.
+!/package-lock.json

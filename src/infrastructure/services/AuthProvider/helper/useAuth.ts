@@ -16,6 +16,7 @@ interface AuthContextType {
     needNavigate?: boolean;
   }) => void;
   logout: () => void;
+  refreshDemoSession?: () => Promise<boolean>;
   isAuthenticated: boolean;
   isFetchingUser: boolean;
 }

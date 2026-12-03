@@ -3,7 +3,6 @@ import React, { useMemo, useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
 
-import { MOCK_USER_INFO } from "@infra/mock/mockAuth";
 import { isMockMode } from "@infra/mock/mockMode";
 import { LANDING_PAGE_ROUTE } from "@infra/router/routes/general";
 import { SIGN_IN_FIRST_PAGE_ROUTE } from "@infra/router/routes/public";
@@ -15,6 +14,7 @@ import {
 
 import { LoginParams, userType } from "./auth-provider.types";
 import { ACCESS_TOKEN_KEY } from "./constants";
+import { DemoAuthProvider } from "./DemoAuthProvider";
 import { getToken, setToken } from "./helper/authUtil";
 import {
   getFromLocalStorage,
@@ -24,7 +24,7 @@ import {
 import { sessionCleanup } from "./helper/sessionCleanup";
 import { AuthContext } from "./helper/useAuth";
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+const LiveAuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<userType | null>(null);
   // The router keeps reusing the same RootLayout element, so this provider does not re-render
   // on navigation. Reading the token from storage during render would therefore stay stale
@@ -56,12 +56,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   //! new get user info
   useEffect(() => {
     if (token && user === null) {
-      if (isMockMode()) {
-        setUser(MOCK_USER_INFO);
-        setLocalStorage("meta", JSON.stringify(MOCK_USER_INFO));
-        return;
-      }
-
       getUserWithToken()
         .unwrap()
         .then((res) => {
@@ -132,3 +126,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
+
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) =>
+  isMockMode() ? (
+    <DemoAuthProvider>{children}</DemoAuthProvider>
+  ) : (
+    <LiveAuthProvider>{children}</LiveAuthProvider>
+  );

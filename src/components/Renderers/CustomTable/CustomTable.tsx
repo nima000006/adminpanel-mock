@@ -67,6 +67,8 @@ export interface CustomTableProps<T = any> extends Omit<AntdTableProps<T>, "colu
   // =========== Custom Features ===========
   /** Custom empty description text (overrides default) */
   emptyDescription?: string;
+  /** Keep an empty result empty for a demo route that provides its own fixtures. */
+  mockEmptyFallback?: boolean;
 
   /**
    * Apply default table props (size, bordered, scroll, etc.)
@@ -113,6 +115,7 @@ function CustomTableInner<T extends object = any>(
     loading = false,
     className,
     emptyDescription = "داده‌ای وجود ندارد",
+    mockEmptyFallback = true,
     useDefaultProps = true,
     draggableColumns = false,
     draggableId,
@@ -288,7 +291,7 @@ function CustomTableInner<T extends object = any>(
   const effectiveDataSource = useMemo(() => {
     const receivedRows = Array.isArray(dataSource) ? dataSource : [];
 
-    if (!isMockMode() || receivedRows.length > 0) {
+    if (!isMockMode() || !mockEmptyFallback || receivedRows.length > 0) {
       return receivedRows;
     }
 
@@ -296,7 +299,7 @@ function CustomTableInner<T extends object = any>(
       columns,
       typeof restProps.rowKey === "string" ? restProps.rowKey : undefined
     );
-  }, [columns, dataSource, restProps.rowKey]);
+  }, [columns, dataSource, mockEmptyFallback, restProps.rowKey]);
 
   // Pagination Logic
   const paginationConfigInfo = useMemo(() => {

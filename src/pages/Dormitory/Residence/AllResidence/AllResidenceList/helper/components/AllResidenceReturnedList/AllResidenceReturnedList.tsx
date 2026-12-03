@@ -165,6 +165,7 @@ const AllResidenceReturnedList = () => {
         />
 
         <CustomTable<AllResidenceListSearchContent>
+          mockEmptyFallback={false}
           dataSource={allResidenceListSearchData?.content ?? []}
           loading={isAllResidenceListSearchLoading}
           columns={column}
