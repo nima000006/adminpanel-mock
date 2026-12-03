@@ -24,6 +24,7 @@ export const dormApi = createApi({
   reducerPath: "api/dorm",
   tagTypes: ALL_DORM_TAG_TYPES,
   baseQuery: customBaseQuery({
+    mockReducerPath: "api/dorm",
     baseUrl: import.meta.env.VITE_URL_DORM,
   }),
   keepUnusedDataFor: 300, // 5 minutes

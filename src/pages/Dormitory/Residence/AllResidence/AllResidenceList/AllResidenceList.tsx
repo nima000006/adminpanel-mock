@@ -1,7 +1,10 @@
 import { useEffect } from "react";
 
+import { Link } from "react-router";
+
 import DemandCard from "@components/Renderers/DemandCard/DemandCard";
 import useTitle from "@infra/helpers/GeneralHelpers/useTitle/useTitle";
+import { DORMITORY_ALL_RESIDENCE_LIST_PAGE_ROUTE } from "@infra/router/routes/dormitory";
 import useQueryParams from "@infra/hooks/useQueryParams";
 import { useLazyGetResidenceListBannerQuery } from "@infra/states/redux/Apis/dormitory/residence/residenceApi";
 import { RESIDENCE_TABS_TYPE } from "@pages/Dormitory/Residence/_shared/util";
@@ -16,7 +19,7 @@ const AllResidenceList = () => {
   useTitle({
     breadcrumbItems: [
       {
-        title: "اقامتگاه‌ها",
+        title: <Link to={DORMITORY_ALL_RESIDENCE_LIST_PAGE_ROUTE}>اقامتگاه‌ها</Link>,
       },
       { title: "همه اقامتگاه‌ها" },
     ],
@@ -91,7 +94,7 @@ const AllResidenceList = () => {
           clickHandler={() => changeCardHandler(RESIDENCE_TABS_TYPE.confirmed)}
           badgeColor="transparent"
           badge={false}
-          badgeTitle={getBannerCount("ACTIVE")}
+          badgeTitle={getBannerCount("INACTIVE")}
           className={`w-full ${
             url?.status === RESIDENCE_TABS_TYPE.confirmed
               ? "text-primary-6"

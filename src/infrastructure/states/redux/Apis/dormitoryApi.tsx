@@ -6,6 +6,7 @@ export const dormitoryApi = createApi({
   reducerPath: "api/dormitory",
   tagTypes: ["tag/dormitory"],
   baseQuery: customBaseQuery({
+    mockReducerPath: "api/dormitory",
     baseUrl: import.meta.env.VITE_URL_DORMITORY,
   }),
   endpoints: () => ({}),

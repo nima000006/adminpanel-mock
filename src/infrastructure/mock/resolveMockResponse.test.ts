@@ -49,9 +49,9 @@ describe("Admin Panel fictional fixtures", () => {
     await expect(resolveMockResponse({
       url: "/admin/base-product/filter?pageSize=1&pageNumber=0",
       method: "POST",
-      body: { productCategoryId: 2 },
+      body: { productCategoryId: 2, statusType: [0, 1, 2] },
     })).resolves.toMatchObject({
-      totalElements: 2, totalPages: 2, content: [{ title: "سوپ جو" }],
+      totalElements: 3, totalPages: 3, content: [{ title: "سوپ جو" }],
     });
   });
 });

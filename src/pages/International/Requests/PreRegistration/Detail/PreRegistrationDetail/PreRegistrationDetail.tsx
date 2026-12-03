@@ -1,7 +1,9 @@
 import { Tabs } from "antd";
-import { Link } from "react-router";
+import { Link, Navigate } from "react-router";
 
 import useTitle from "@infra/helpers/GeneralHelpers/useTitle/useTitle";
+import { isMockMode } from "@infra/mock/mockMode";
+import { getPreRegistrationSample } from "@infra/mock/preRegistrationFixtures";
 import useQueryParams from "@infra/hooks/useQueryParams";
 import { INTERNATIONAL_REQUESTS_PRE_REGISTRATION_ROUTE } from "@infra/router/routes/international";
 
@@ -33,6 +35,7 @@ const PreRegistrationDetail = () => {
     ],
   });
 
+  const sample = isMockMode() ? getPreRegistrationSample(Number(params?.id)) : undefined;
   const tabItems = [
     {
       label: "مشخصات درخواست",
@@ -59,6 +62,9 @@ const PreRegistrationDetail = () => {
   ];
 
   //* ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲ Main TSX ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲
+  if (sample && (!params?.id || !params?.status)) {
+    return <Navigate replace to={`?id=${sample.id}&status=${sample.requestType}`} />;
+  }
   return (
     <Tabs
       type="card"

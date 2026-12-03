@@ -6,6 +6,7 @@ export const walletApi = createApi({
   reducerPath: "api/wallet",
   tagTypes: ["tag/wallet"],
   baseQuery: customBaseQuery({
+    mockReducerPath: "api/wallet",
     baseUrl: import.meta.env.VITE_URL_WALLET,
     extraHeaders: {
       "accept-language": "fa",

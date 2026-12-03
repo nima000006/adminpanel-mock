@@ -6,6 +6,7 @@ export const ticketingApi = createApi({
   reducerPath: "api/ticketing",
   tagTypes: ["tag/ticketing"],
   baseQuery: customBaseQuery({
+    mockReducerPath: "api/ticketing",
     baseUrl: import.meta.env.VITE_URL_TICKETING,
   }),
   endpoints: () => ({}),

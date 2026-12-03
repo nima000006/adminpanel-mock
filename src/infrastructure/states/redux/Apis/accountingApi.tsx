@@ -6,6 +6,7 @@ export const accountingApi = createApi({
   reducerPath: "accounting/api",
   tagTypes: ["tag/accounting"],
   baseQuery: customBaseQuery({
+    mockReducerPath: "accounting/api",
     baseUrl: import.meta.env.VITE_URL_ACCOUNTING,
   }),
   endpoints: () => ({}),

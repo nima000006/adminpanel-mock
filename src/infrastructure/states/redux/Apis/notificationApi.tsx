@@ -12,6 +12,7 @@ export const notificationApi = createApi({
   reducerPath: "api/notification",
   tagTypes: ["api/notification"],
   baseQuery: customBaseQuery({
+    mockReducerPath: "api/notification",
     baseUrl: import.meta.env.VITE_URL_NOTIFICATION_URL,
   }),
   endpoints: (builder) => ({

@@ -17,6 +17,7 @@ import { convertDateToPersianTextDateWithoutHours } from "@infra/helpers/dateCon
 import useTitle from "@infra/helpers/GeneralHelpers/useTitle/useTitle";
 import paginationConfig from "@infra/helpers/TableHelpers/config/tableConfig";
 import { dataPlaceHolder } from "@infra/helpers/utils";
+import { isMockMode } from "@infra/mock/mockMode";
 import useQueryParams from "@infra/hooks/useQueryParams";
 import { SHOP_ALL_ORDERS_LIST_PAGE_ROUTE } from "@infra/router/routes/shop";
 import {
@@ -118,7 +119,9 @@ const ShopAllOrdersDetail = () => {
     {
       key: "paidAmount",
       label: "مبلغ پرداخت‌شده",
-      children: emptyString,
+      children: isMockMode()
+        ? dataPlaceHolder({ data: orderDetailData?.totalPrice, isPrice: true })
+        : emptyString,
     },
     {
       key: "walletRefundAmount",
@@ -188,7 +191,7 @@ const ShopAllOrdersDetail = () => {
     {
       key: "plaqueUnit",
       label: "پلاک / واحد",
-      children: emptyString,
+      children: isMockMode() ? "پلاک ۱۲، واحد ۲" : emptyString,
     },
     {
       key: "address",

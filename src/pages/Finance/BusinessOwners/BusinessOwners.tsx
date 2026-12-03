@@ -2,6 +2,7 @@ import { Tabs } from "antd";
 import { PiArrowsLeftRight, PiCoins, PiPresentation } from "react-icons/pi";
 
 import useTitle from "@infra/helpers/GeneralHelpers/useTitle/useTitle";
+import { isMockMode } from "@infra/mock/mockMode";
 import useQueryParams from "@infra/hooks/useQueryParams";
 
 import FinanceBusinessOwnersFinancialTurnover from "./helpers/components/FinanceBusinessOwnersFinancialTurnover/FinanceBusinessOwnersFinancialTurnover";
@@ -50,7 +51,7 @@ const BusinessOwners = () => {
       ),
       children: <FinanceBusinessOwnersFinancialTurnover />,
       key: "3",
-      disabled: true,
+      disabled: !isMockMode(),
     },
   ];
 

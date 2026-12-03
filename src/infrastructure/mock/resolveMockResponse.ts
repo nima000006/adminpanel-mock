@@ -1,7 +1,12 @@
 import { MENU_ITEMS_MOCK } from "../../components/Layout/SideBar/helper/mock/menuMockData";
 
+import {
+  resetContractFixtures,
+  resolveContractFixture,
+  type FixtureContext,
+} from "./contractFixtures";
 import { getDemoLookup } from "./demoLookups";
-import { getDemoRecords } from "./demoRecords";
+import { getDemoRecords, resetDemoRecords } from "./demoRecords";
 
 import {
   createMockLoginResponse,
@@ -31,7 +36,17 @@ import {
   STATUS_OPTIONS,
 } from "./referenceMocks";
 
+import { resetPreRegistrationFixtures } from "./preRegistrationFixtures";
+import { getShopFixture, resetShopFixtures } from "./shopFixtures";
+
 import type { FetchArgs } from "@reduxjs/toolkit/query";
+
+export function resetPanelDemo() {
+  resetContractFixtures();
+  resetDemoRecords();
+  resetShopFixtures();
+  resetPreRegistrationFixtures();
+}
 
 const delay = (ms = 120) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -58,7 +73,9 @@ const includesAny = (url: string, needles: string[]): boolean =>
   needles.some((n) => url.toLowerCase().includes(n.toLowerCase()));
 
 const isOptionListUrl = (url: string): boolean =>
-  !/\/(?:advance(?:d)?-?filter|search|list|detail|view|count|banner|[0-9]+)(?:\/|$)/i.test(url) &&
+  !/\/(?:advance(?:d)?-?filter|search|list|detail|view|count|banner|[0-9]+)(?:\/|$)/i.test(
+    url
+  ) &&
   includesAny(url, [
     "/enums/",
     "enum",
@@ -264,7 +281,10 @@ const resolveListOrDetail = (url: string, method: string): unknown => {
  * Resolve a mock payload for an RTK Query request.
  * Returns `undefined` only if mock mode should still fall through (never in practice).
  */
-export async function resolveMockResponse(args: string | FetchArgs): Promise<unknown> {
+export async function resolveMockResponse(
+  args: string | FetchArgs,
+  context?: FixtureContext
+): Promise<unknown> {
   await delay();
   const url = getUrl(args);
   const method = getMethod(args);
@@ -279,14 +299,30 @@ export async function resolveMockResponse(args: string | FetchArgs): Promise<unk
 
   if (typeof args !== "string" && args.params) {
     for (const [key, value] of Object.entries(args.params)) {
-      if (value !== undefined && value !== null) request.searchParams.set(key, String(value));
+      if (value !== undefined && value !== null) {
+        if (Array.isArray(value))
+          value.forEach((item) => request.searchParams.append(key, String(item)));
+        else request.searchParams.set(key, String(value));
+      }
     }
   }
+  const shop = getShopFixture(path, method, request.searchParams, body);
+  if (shop !== undefined) return shop;
   const records = getDemoRecords(path, method, request.searchParams, body);
   if (records !== undefined) return records;
   if (method === "GET") {
     const options = getDemoLookup(path, request.searchParams);
     if (options !== undefined) return options;
+  }
+
+  if (context) {
+    const fixture = await resolveContractFixture(context, {
+      path,
+      params: request.searchParams,
+      body,
+      method,
+    });
+    if (fixture !== undefined) return fixture;
   }
 
   if (method === "DELETE") {

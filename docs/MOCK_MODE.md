@@ -31,3 +31,26 @@ deployment.
 The server-side Postgres database stores demo accounts and attempt windows only.
 Panel records remain mocked. Do not copy a live gateway connection or real records
 into this workspace.
+
+## Demo coverage in the follow-up review
+
+The mock resolver first applies hand-written fixtures for important workflows
+and enums, then uses the response contracts in `generated/` for the other
+endpoint shapes (nested lists, drawers, detail records, drop-downs, and report
+data). Regenerate these schemas after changing an RTK Query response type:
+
+```sh
+node scripts/demo-fixtures/generate.mjs
+npx vitest run --project unit src/infrastructure/mock
+```
+
+Ticket replies, internal notes, closing tickets, and base food edits are
+simulated in the current tab. Some contract-driven CRUD views also reflect
+changes for the current tab. Refreshing or signing out resets that sample
+data. Only login accounts persist in the existing isolated database.
+
+The “my” shop/withdrawal views that were stubs reuse the corresponding
+populated screens in mock mode; they do not assert real permissions or make
+payments. Some legacy screens still require picking a parent record, period,
+or related item before their detail table appears. The scenario and smoke tests
+do not validate every conditional action, permission, and combination.

@@ -1,6 +1,8 @@
 import { Button, Tabs } from "antd";
 import { useNavigate, useSearchParams } from "react-router";
 
+import { isMockMode } from "@infra/mock/mockMode";
+
 import CommitteeConfirmerList from "./helper/components/CommitteeConfirmerSubmitList/CommitteeConfirmerList";
 import useTitle from "../../../../../../infrastructure/helpers/GeneralHelpers/useTitle/useTitle";
 import { COMMITTEE_HISTORY_REQUESTS_CONFIRMER__ARCHIVE_PAGE_ROUTE } from "../../../../../../infrastructure/router/routes/committee";
@@ -61,7 +63,7 @@ const ConfirmerRequestsList = () => {
   return (
     <div className="confirm-page-container">
       <div className="committee-confirm-top-btn-wrapper">
-        <Button type="primary" ghost onClick={archiveView} disabled>
+        <Button type="primary" ghost onClick={archiveView} disabled={!isMockMode()}>
           مشاهده آرشیو
         </Button>
       </div>
