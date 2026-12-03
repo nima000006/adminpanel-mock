@@ -1,195 +1,29 @@
-# Daneshjouyar Admin Panel
+# Daneshjouyar Admin Panel demo
 
-Internal operations console for university services (dormitory, food, wallet, ticketing, international, business/shop, organization).
+A portfolio demonstration of a university operations console, covering dormitory, food, wallet, ticketing and other staff workflows. The records and permissions are fictional; this is not a university administration system.
 
-**Stack:** Vite 8 · React 19 · TypeScript · RTK Query · Ant Design 6 · Tailwind 4
+**Stack:** Vite 8, React 19, TypeScript, Redux Toolkit / RTK Query, Ant Design 6 and Tailwind 4.
 
-## Documentation
+## Try the demo
 
-| Doc | Description |
-| --- | --- |
-| [Business overview](./docs/BUSINESS_OVERVIEW.md) | Domains, personas, operator journeys |
-| [Technical overview](./docs/TECHNICAL_OVERVIEW.md) | Architecture, RTK APIs, environments |
-| [Mock mode](./docs/MOCK_MODE.md) | `VITE_USE_MOCK`, credentials, resolver |
+- Choose **ورود با حساب نمونه** (sign in with sample account) to explore without registering. The sample account still requires the demo authentication server and its secret, but no database.
+- To test sign-up, use a fictional display name, an address such as `reviewer@example.com` and a made-up password of at least ten characters. The signup form also accepts `example.org`, `example.net` and `.test` addresses. Then sign in with those details.
+- Sessions last eight hours and are stored in a signed HttpOnly cookie. No verification email or OTP is sent. Never use real personal information or a password you use elsewhere.
 
-## Mock mode (local UI without gateway)
+## Run locally
 
-```env
-VITE_USE_MOCK=true
-```
-
-| | |
-| --- | --- |
-| **Username** | `0012345678` |
-| **Password** | `Mock@1234` |
-| **OTP** | any (e.g. `123456`) |
-
-All RTK Query calls go through `customBaseQuery` → mock resolver (options, lists, auth, mutations).
+The repository requires **Node.js 24.1.0 or newer** (`engines.node: >=24.1.0`). Install dependencies with `npm ci`. Set `VITE_USE_MOCK=true` before starting or building; the app then uses synthetic fixtures instead of the live gateway.
 
 ```bash
-cp .env.example .env.local
-npm install
+npm ci
 npm run local
 ```
 
-App default: [http://localhost:3002](http://localhost:3002)
+The Vite-only server at [http://localhost:3002](http://localhost:3002) does not serve the authentication function. To exercise sign-in end to end, use a local Vercel development setup for this app. Configure a unique, server-only `DEMO_AUTH_SECRET`; for registration and password sign-in, provision a separate PostgreSQL database for this demo, run its migration, and set server-only `DEMO_DATABASE_URL`. See [isolated demo authentication setup](./scripts/demo-db/README.md) for details. Never reuse a real app database or the F-Student demo database.
 
----
+## Checks and documentation
 
-> Front-end setup for the Daneshjouyar admin panel. This document captures what a developer needs to land on the repo, bootstrap the project, and produce production-grade changes.
-
-## Table of Contents
-
-- [Prerequisites](#prerequisites)
-- [Environment Configuration](#environment-configuration)
-- [Project Initialization](#project-initialization)
-- [Available Scripts](#available-scripts)
-- [Quality Tooling](#quality-tooling)
-- [Testing](#testing)
-- [Build Output](#build-output)
-- [Typography & Fonts](#typography--fonts)
-- [Pre-commit Hooks](#pre-commit-hooks)
-- [Git Workflow](#git-workflow)
-- [Commenting Guide](#commenting-guide)
-- [Troubleshooting](#troubleshooting)
-
-## Prerequisites
-
-- Install Node.js and npm. The stack is validated against Node.js **22.19.0** — align local tooling accordingly.
-- Install Git.
-- Use a capable editor (VS Code with recommended extensions is the team baseline).
-
-### Git identity baseline
-
-Before touching the repo, make sure your global git identity is configured. Open the config file via:
-
-```
-git config --global -e
-```
-
-If you do not have a profile yet, set it explicitly:
-
-```
-git config --global user.name "John Doe"
-git config --global user.email johndoe@example.com
-```
-
-## Environment Configuration
-
-- Create an `.env` file at the repository root if it does not exist.
-- Seed it with the environment-specific keys. Example:
-
-```
-VITE_ENCRYPTION_KEY = ZZAFORZansdr234$dasd
-```
-
-> ⚠️ Use the help of colleagues to find out about what each env keys are.
-
-## Project Initialization
-
-Clone once and keep your remote clean:
-
-```
-git clone https://gitlab.example.com/superuni/development/adminpanelproject.git
-```
-
-Install dependencies after every `package.json` change:
-
-```
-npm install
-```
-
-Commitizen is the enforced commit interface across the team. Install it globally:
-
-```
-npm install -g commitizen
-```
-
-## Available Scripts
-
-- `npm run local` boots the development server against the local configuration bundle.
-- `npm run build` creates the production artifact.
-- `npm run stage` builds the staging bundle.
-- `npm run uat` generates UAT assets.
-- `npm run dev` builds against staging with development IP overrides.
-
-## Quality Tooling
-
-Auto-fix lint issues whenever possible to keep diffs lean:
-
-```
-npm run lint:fix
-```
-
-## Testing
-
-Run the full unit and component test suite via:
-
-```
-npm run test
-```
-
-## Build Output
-
-- Artifacts are emitted into `dist/`.
-- For static deployments the root is `dist` — no trailing assumptions.
-
-**Performance optimizations:**
-
-- WOFF2 format (~70% smaller than TTF)
-- Critical weights preloaded (Regular, Bold)
-- `font-display: swap` for instant text visibility
-- Total size: ~104KB (WOFF2) + 340KB (TTF fallback)
-
-## Pre-commit Hooks
-
-The repository enforces quality gates via Husky pre-commit hooks. **Every commit automatically runs:**
-
-1. **Lint & Format** (~10s) - ESLint + Prettier on staged files
-2. **Type Check** (~10s) - TypeScript validation via `tsc --noEmit`
-3. **Build Test** (~45s up to ~180s) - Full production build to **prevent CI/CD failures**
-
-**Total time per commit:** ~180 seconds
-
-### Why Build on Commit?
-
-- ✅ Catches errors **before** they break GitLab CI/CD pipeline
-- ✅ Prevents failed merge requests
-- ✅ Saves team time and CI/CD resources
-- ✅ Ensures dev branch stays stable
-
-## Git Workflow
-
-Baseline workflow once your feature is ready:
-
-```
-git add .
-git cz
-
-git checkout dev        # optional: update from integration branch
-git pull                # optional
-git checkout -          # optional: return to feature branch
-git rebase dev          # optional: rebase ensures a linear history
-
-# Resolve conflicts if any
-
-git push
-
-# Open a merge request against the target branch.
-# Log actual effort in GitLab for traceability.
-```
-
-## Commenting Guide
-
-- `//!` Descriptor comments highlight critical context.
-- `// Todo[developer name]:` Call your backlog items explicitly.
-- `// unnecessary code comments` act as temporary placeholders — delete them once context is obvious.
-
-## Troubleshooting
-
-Windows occasionally chokes on long filenames. Fix it once per workstation:
-
-```
-git config --system core.longpaths true
-git config core.ignorecase false
-```
+- `npm run build` type-checks and builds the app. Vercel gives the build a larger Node heap via its repo configuration.
+- `npm run type-check` runs TypeScript; `npm run lint` runs ESLint.
+- `node --test scripts/demo-db/demo-auth.test.mjs` runs the focused auth tests. Database-backed coverage needs a disposable test database as described in the auth setup.
+- [Business overview](./docs/BUSINESS_OVERVIEW.md), [technical overview](./docs/TECHNICAL_OVERVIEW.md) and [fixture details](./docs/MOCK_MODE.md).
