@@ -17,6 +17,7 @@ import useTitle from "@infra/helpers/GeneralHelpers/useTitle/useTitle";
 import manualPaginationConfig from "@infra/helpers/TableHelpers/config/manualPagination";
 import TABLE_PROPS from "@infra/helpers/TableHelpers/config/TableProps";
 import { makeSearchParams } from "@infra/helpers/utils";
+import { isMockMode } from "@infra/mock/mockMode";
 import useQueryParams from "@infra/hooks/useQueryParams";
 import {
   CONTRACTS_CONNECT_CONTRACTS_LIST_PAGE_ROUTE,
@@ -66,6 +67,7 @@ const advanceFilterItems = [
 
 const ContractsConnectArchiveList = () => {
   const { params, setSearchParams } = useQueryParams();
+  const templateId = params?.templateId ?? (isMockMode() ? "1" : undefined);
 
   useTitle({
     breadcrumbItems: [
@@ -121,7 +123,7 @@ const ContractsConnectArchiveList = () => {
 
   //? ================================  Effects ================================
   useEffect(() => {
-    if (params?.templateId) {
+    if (templateId) {
       const requestParams: ContractListFilterItemsType = {
         ...(params?.ecosystemIdsId && { ecosystemIds: params?.ecosystemIdsId }),
         ...(params?.servicesName && { services: params?.servicesName }),
@@ -137,14 +139,19 @@ const ContractsConnectArchiveList = () => {
       getContractsList({
         page: params?.page ? Number(params.page) : 0,
         pageSize: params?.pageSize ? Number(params.pageSize) : 8,
-        templateIds: params?.templateId,
+        templateIds: templateId,
         statuses: CONTRACT_STATUS_ITEMS.deactivated,
         ...requestParams,
       })
         .unwrap()
         .then(getContractsListOnSuccess);
     }
-  }, [params?.page, params?.pageSize, ...advanceFilterItems.map((key) => params?.[key])]);
+  }, [
+    templateId,
+    params?.page,
+    params?.pageSize,
+    ...advanceFilterItems.map((key) => params?.[key]),
+  ]);
 
   // ================================ Utils function ================================
   const getContractsListOnSuccess = useCallback((response: GetContractsListResponse) => {

@@ -3,6 +3,7 @@ import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
 
+import { resetPanelDemo } from "@infra/mock/resolveMockResponse";
 import { MOCK_ACCESS_TOKEN, MOCK_USER_INFO } from "@infra/mock/mockAuth";
 import { LANDING_PAGE_ROUTE } from "@infra/router/routes/general";
 import { SIGN_IN_FIRST_PAGE_ROUTE } from "@infra/router/routes/public";
@@ -95,6 +96,7 @@ export function DemoAuthProvider({ children }: { children: ReactNode }) {
         if (!response.ok) throw new Error("logout_failed");
         setUser(null);
         setExpiresAt(null);
+        resetPanelDemo();
         await sessionCleanup();
         navigate(`${SIGN_IN_FIRST_PAGE_ROUTE}?reason=logout`, { replace: true });
       } catch {

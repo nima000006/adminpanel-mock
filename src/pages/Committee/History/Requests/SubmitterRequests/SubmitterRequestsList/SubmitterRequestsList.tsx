@@ -1,6 +1,8 @@
 import { Button, Tabs } from "antd";
 import { useNavigate, useSearchParams } from "react-router";
 
+import { isMockMode } from "@infra/mock/mockMode";
+
 import CommitteeSubmitList from "./helper/components/CommitteeSubmitList/CommitteeSubmitList";
 import useTitle from "../../../../../../infrastructure/helpers/GeneralHelpers/useTitle/useTitle";
 import {
@@ -70,7 +72,7 @@ const SubmitterRequestsList = () => {
         <Button type="primary" ghost onClick={newReportHandler}>
           ثبت درخواست جدید
         </Button>
-        <Button type="primary" ghost onClick={archiveView} disabled>
+        <Button type="primary" ghost onClick={archiveView} disabled={!isMockMode()}>
           مشاهده آرشیو
         </Button>
       </div>

@@ -21,12 +21,17 @@ const TurnOverTableModel = ({
       key: "documentReason",
       width: 155,
       render: (_: unknown, record: GetMyBranchAccountingTurnOverListItem) => {
-        const reason = myAccountingDocumentReasonConfig[record?.documentReason.name];
+        const reason =
+          myAccountingDocumentReasonConfig[record?.documentReason?.name ?? ""];
 
         const Icon = reason?.icon;
 
         return (
-          <CustomTag className="custom-tag w-fit gap-1" color="default" icon={<Icon />}>
+          <CustomTag
+            className="custom-tag w-fit gap-1"
+            color="default"
+            icon={Icon ? <Icon /> : undefined}
+          >
             {reason?.title}
           </CustomTag>
         );

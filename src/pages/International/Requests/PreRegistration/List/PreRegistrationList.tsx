@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { Col, Form, Row, Tabs } from "antd";
 import {
   PiArrowsLeftRightLight,
@@ -9,6 +11,8 @@ import CustomRangePicker from "@components/CustomInputs/CustomRangePicker/Custom
 import CustomSelect from "@components/CustomInputs/CustomSelect/CustomSelect";
 import CustomDivider from "@components/Renderers/CustomDivider/CustomDivider";
 import useTitle from "@infra/helpers/GeneralHelpers/useTitle/useTitle";
+import { isMockMode } from "@infra/mock/mockMode";
+import { preRegistrationRows } from "@infra/mock/preRegistrationFixtures";
 import useQueryParams from "@infra/hooks/useQueryParams";
 
 import PreRegistrationCard from "./helper/components/PreRegistrationCard/PreRegistrationCard";
@@ -133,36 +137,45 @@ const mockData = [
 
 const PreRegistrationList = () => {
   const {
-    params: {
-      status = PRE_REGISTRATION_IDS.pending,
-      type = PRE_REGISTRATION_IDS.confirmArchive,
-    },
+    params: { status = PRE_REGISTRATION_IDS.pending },
     setSearchParams,
   } = useQueryParams();
 
   const [form] = Form.useForm();
+  const [semester, setSemester] = useState<number>();
+  const records = (state: string) =>
+    isMockMode() ? preRegistrationRows(state, semester) : mockData;
+  const pending = records(PRE_REGISTRATION_IDS.pending);
+  const amendments = records(PRE_REGISTRATION_IDS.needEdit);
+  const approved = records(PRE_REGISTRATION_IDS.confirmArchive);
+  const rejected = records(PRE_REGISTRATION_IDS.rejectArchive);
+  const expired = records(PRE_REGISTRATION_IDS.expiredArchive);
   useTitle({ text: "درخواست‌ها/پیش ثبت نام" });
 
   //* ================================ Util Functions ================================
   const archiveItems = [
     {
-      label: `تایید شده ها (${mockData.length})`,
+      label: `تایید شده ها (${approved.length})`,
       key: PRE_REGISTRATION_IDS.confirmArchive,
-      children: <PreRegistrationConfirmArchiveList data={mockData} />,
+      children: <PreRegistrationConfirmArchiveList data={approved} />,
     },
     {
-      label: `رد شده ها (${mockData.length})`,
+      label: `رد شده ها (${rejected.length})`,
       key: PRE_REGISTRATION_IDS.rejectArchive,
-      children: <PreRegistrationRejectArchiveList data={mockData} />,
+      children: <PreRegistrationRejectArchiveList data={rejected} />,
     },
     {
-      label: `منقضی شده ها (${mockData.length})`,
+      label: `منقضی شده ها (${expired.length})`,
       key: PRE_REGISTRATION_IDS.expiredArchive,
-      children: <PreRegistrationExpireArchiveList data={mockData} />,
+      children: <PreRegistrationExpireArchiveList data={expired} />,
     },
   ];
 
-  const changeSemesterHandler = () => {};
+  const changeSemesterHandler = (value: unknown) => {
+    const option =
+      value && typeof value === "object" && "value" in value ? value.value : value;
+    setSemester(Number(option) || undefined);
+  };
   const handleDateChange = () => {};
 
   const changeCardHandler = (status: string) => {
@@ -184,7 +197,7 @@ const PreRegistrationList = () => {
               options={semesterList}
               name="semester"
               label="ترم تحصیلی"
-              onChange={() => changeSemesterHandler()}
+              onChange={changeSemesterHandler}
               // loading={}
             />
           </Col>
@@ -226,22 +239,16 @@ const PreRegistrationList = () => {
       <div className="pre-registration-table-container">
         <CustomDivider text="لیست درخواست‌ها" />
         {status === PRE_REGISTRATION_IDS.pending && (
-          <PreRegistrationPendingList data={mockData} />
+          <PreRegistrationPendingList data={pending} />
         )}
         {status === PRE_REGISTRATION_IDS.needEdit && (
-          <PreRegistrationEditList data={mockData} />
+          <PreRegistrationEditList data={amendments} />
         )}
         {(status === PRE_REGISTRATION_IDS.rejectArchive ||
           status === PRE_REGISTRATION_IDS.confirmArchive ||
           status === PRE_REGISTRATION_IDS.expiredArchive) && (
           <Tabs
-            defaultActiveKey={
-              type === PRE_REGISTRATION_IDS.confirmArchive
-                ? "0"
-                : type === PRE_REGISTRATION_IDS.rejectArchive
-                  ? "1"
-                  : "3"
-            }
+            activeKey={status}
             centered
             onChange={(key) => changeTabHandler(key)}
             items={archiveItems}

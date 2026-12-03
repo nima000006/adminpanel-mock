@@ -31,6 +31,7 @@ interface RefreshTokenResponse {
 }
 
 interface CustomBaseQueryOptions {
+  mockReducerPath?: string;
   baseUrl: string;
   needToken?: boolean;
   extraHeaders?: Record<string, string>;
@@ -533,6 +534,7 @@ const customBaseQuery = ({
   refreshTimeout = 10000,
   enableDebugLogging = import.meta.env.DEV,
   retryDelayMs = 100,
+  mockReducerPath,
 }: CustomBaseQueryOptions) => {
   const refreshManager = RefreshTokenManager.getInstance({
     maxAttempts: maxRefreshAttempts,
@@ -557,7 +559,10 @@ const customBaseQuery = ({
     // Local mock mode: return typed fixtures instead of calling the gateway
     if (isMockMode()) {
       try {
-        const data = await resolveMockResponse(args);
+        const data = await resolveMockResponse(args, {
+          endpoint: api.endpoint,
+          reducerPath: mockReducerPath ?? "",
+        });
         if (enableDebugLogging) {
           console.warn(`[MOCK ${method} ${endpoint}] resolved`);
         }

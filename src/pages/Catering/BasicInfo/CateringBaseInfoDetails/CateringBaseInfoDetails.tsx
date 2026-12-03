@@ -18,6 +18,7 @@ import {
   downloadCateringBaseProductListExcel,
   makeSearchParams,
 } from "@infra/helpers/utils";
+import { isMockMode } from "@infra/mock/mockMode";
 import useQueryParams from "@infra/hooks/useQueryParams";
 import {
   CATERING_BASE_INFO_DETAILS_ARCHIVES_PAGE_ROUTE,
@@ -96,7 +97,12 @@ const CateringBaseInfoDetails = () => {
 
   //* ================================ Util Functions ================================
   const buildBasicInfoFoodsListRequest = (): getBasicInfoFoodsListRequest | null => {
-    if (!hasCateringProductCategoryId(url?.productCategoryId)) return null;
+    const productCategoryId = hasCateringProductCategoryId(url?.productCategoryId)
+      ? Number(url.productCategoryId)
+      : isMockMode()
+        ? 1
+        : undefined;
+    if (!productCategoryId) return null;
 
     const request: getBasicInfoFoodsListRequest = {
       params: {
@@ -105,7 +111,7 @@ const CateringBaseInfoDetails = () => {
       },
       body: {
         statusType: CATERING_STATUS_TYPES_MAIN_LIST,
-        productCategoryId: +url.productCategoryId,
+        productCategoryId,
 
         // search
         ...(url?.title && { title: url.title }),

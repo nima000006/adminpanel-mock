@@ -1,12 +1,18 @@
 import { useState } from "react";
 
-import { Form, Row, UploadFile } from "antd";
+import { Alert, Form, Row, UploadFile } from "antd";
 
 import CustomButton from "@components/CustomInputs/CustomButton/CustomButton";
 import ConfirmationModalWithContent from "@components/Modals/GeneralModals/ConfirmationModalWithContent/ConfirmationModalWithContent";
 import CustomDivider from "@components/Renderers/CustomDivider/CustomDivider";
 import CustomTag from "@components/Renderers/CustomTag/CustomTag";
 import SingleVerticalWithCol from "@components/Renderers/SingleVerticalWithCol/SingleVerticalWithCol";
+import { isMockMode } from "@infra/mock/mockMode";
+import {
+  getPreRegistrationSample,
+  recordPreRegistrationOutcome,
+  preRegistrationReasons,
+} from "@infra/mock/preRegistrationFixtures";
 import useQueryParams from "@infra/hooks/useQueryParams";
 import { InternationalReasonsItemsType } from "@pages/International/Requests/Demands/Detail/@types/@demandDetail";
 import { PRE_REGISTRATION_IDS } from "@pages/International/Requests/PreRegistration/List/helper/utils/preRegistrationListUtils";
@@ -39,7 +45,8 @@ const PreRegistrationDetailRequestInfoTab = () => {
   const [isRejectModalOpen, setIsRejectModalOpen] = useState({ isOpen: false, id: -1 });
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState({ isOpen: false, id: -1 });
 
-  const { params } = useQueryParams();
+  const { params, setSearchParams } = useQueryParams();
+  const sample = isMockMode() ? getPreRegistrationSample(Number(params?.id)) : undefined;
 
   const [editForm] = Form.useForm<{ reason: InternationalReasonsItemsType[] }>();
   const [rejectForm] = Form.useForm<{ reason: InternationalReasonsItemsType[] }>();
@@ -47,7 +54,38 @@ const PreRegistrationDetailRequestInfoTab = () => {
 
   //* ================================ Util Functions ================================
   // modal handler
-  const editConfirmModalHandler = () => {};
+  const updateSample = (
+    next: string,
+    form: typeof editForm | typeof rejectForm | typeof confirmForm,
+    close: () => void
+  ) => {
+    if (!sample) return;
+    void form
+      .validateFields()
+      .then((values) => {
+        const selected: unknown[] = Array.isArray(values.reason)
+          ? values.reason
+          : [values.reason];
+        const reasons = selected.flatMap((item) => {
+          if (item && typeof item === "object") {
+            if ("label" in item && typeof item.label === "string") return [item.label];
+            if ("title" in item && typeof item.title === "string") return [item.title];
+            if ("value" in item)
+              return preRegistrationReasons
+                .filter((reason) => String(reason.id) === String(item.value))
+                .map((reason) => reason.title);
+          }
+          return [];
+        });
+        const reason = reasons.join("، ") || "تصمیم در نسخه آزمایشی ثبت شد.";
+        recordPreRegistrationOutcome(sample.id, next, reason);
+        close();
+        setSearchParams({ ...params, status: next });
+      })
+      .catch(() => undefined);
+  };
+  const editConfirmModalHandler = () =>
+    updateSample(PRE_REGISTRATION_IDS.needEdit, editForm, closeEditModalHandler);
   const openEditModalHandler = () => {
     setIsEditModalOpen({ isOpen: true, id: -1 });
   };
@@ -55,7 +93,8 @@ const PreRegistrationDetailRequestInfoTab = () => {
     setIsEditModalOpen({ isOpen: false, id: -1 });
   };
 
-  const rejectConfirmModalHandler = () => {};
+  const rejectConfirmModalHandler = () =>
+    updateSample(PRE_REGISTRATION_IDS.rejectArchive, rejectForm, closeRejectModalHandler);
 
   const openRejectModalHandler = () => {
     setIsRejectModalOpen({ isOpen: true, id: -1 });
@@ -65,7 +104,12 @@ const PreRegistrationDetailRequestInfoTab = () => {
     setIsRejectModalOpen({ isOpen: false, id: -1 });
   };
 
-  const confirmRequestModalHandler = () => {};
+  const confirmRequestModalHandler = () =>
+    updateSample(
+      PRE_REGISTRATION_IDS.confirmArchive,
+      confirmForm,
+      closeConfirmModalHandler
+    );
 
   const openConfirmModalHandler = () => {
     setIsConfirmModalOpen({ isOpen: true, id: -1 });
@@ -127,6 +171,14 @@ const PreRegistrationDetailRequestInfoTab = () => {
             <span>{preRegistrationPageMode[params?.status]?.text}</span>
           </div>
         </CustomTag>
+        {sample?.outcome && (
+          <Alert
+            showIcon
+            type="info"
+            message="نتیجهٔ ثبت‌شده در دمو"
+            description={sample.outcome}
+          />
+        )}
         {/* مشخصات درخواست */}
         <PreRegistrationRequestInfo />
 
@@ -134,7 +186,10 @@ const PreRegistrationDetailRequestInfoTab = () => {
         <div>
           <CustomDivider text="سائورگ" />
           <Row gutter={[16, 16]}>
-            <SingleVerticalWithCol label="کد سائورگ" value={params?.id} />
+            <SingleVerticalWithCol
+              label="کد سائورگ"
+              value={sample?.saorgCode ?? params?.id}
+            />
           </Row>
         </div>
 

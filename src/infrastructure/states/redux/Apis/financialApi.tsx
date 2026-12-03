@@ -21,6 +21,7 @@ export const financialApi = createApi({
   reducerPath: "api/financial",
   tagTypes: ["api/financial"],
   baseQuery: customBaseQuery({
+    mockReducerPath: "api/financial",
     baseUrl: import.meta.env.VITE_URL_FINANCIAL_URL,
   }),
   endpoints: (builder) => ({

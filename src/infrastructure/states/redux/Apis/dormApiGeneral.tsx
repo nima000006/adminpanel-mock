@@ -11,6 +11,7 @@ export const dormGeneralApi = createApi({
   reducerPath: "tag/dorm/general",
   tagTypes: ["tag/dorm/general"],
   baseQuery: customBaseQuery({
+    mockReducerPath: "tag/dorm/general",
     baseUrl: import.meta.env.VITE_URL_DORM_GENERAL,
   }),
   endpoints: (builder) => ({

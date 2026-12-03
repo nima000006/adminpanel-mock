@@ -8,6 +8,7 @@ export const homeApi = createApi({
   reducerPath: "api/home",
   tagTypes: ["api/home"],
   baseQuery: customBaseQuery({
+    mockReducerPath: "api/home",
     baseUrl: import.meta.env.VITE_URL_AUTH,
   }),
   endpoints: (builder) => ({

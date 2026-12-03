@@ -1,5 +1,7 @@
 import { Form } from "antd";
 
+import { isMockMode } from "@infra/mock/mockMode";
+import { preRegistrationReasons } from "@infra/mock/preRegistrationFixtures";
 import CustomSelect from "@components/CustomInputs/CustomSelect/CustomSelect";
 import { CUSTOM_REQUIRED_RULE } from "@infra/validation/validationSchema";
 
@@ -14,7 +16,7 @@ const PreRegistrationDetailEditModalContent = ({
       <CustomSelect
         name="reason"
         placeholder="انتخاب کنید"
-        options={[]}
+        options={isMockMode() ? preRegistrationReasons : []}
         form={form}
         label="دلایل اصلاح درخواست"
         // loading={}

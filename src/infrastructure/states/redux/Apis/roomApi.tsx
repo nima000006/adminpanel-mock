@@ -85,7 +85,10 @@ import {
 export const roomApi = createApi({
   reducerPath: "api/room",
   tagTypes: ["api/room"],
-  baseQuery: customBaseQuery({ baseUrl: import.meta.env.VITE_URL_ROOM }),
+  baseQuery: customBaseQuery({
+    mockReducerPath: "api/room",
+    baseUrl: import.meta.env.VITE_URL_ROOM,
+  }),
   endpoints: (builder) => ({
     getListOfRoomRequest: builder.mutation<ListOfRequestDormitoryResponse, any>({
       query: () => ({

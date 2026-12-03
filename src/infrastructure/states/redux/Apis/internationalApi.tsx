@@ -6,6 +6,7 @@ export const internationalApi = createApi({
   reducerPath: "api/international",
   tagTypes: ["tag/international"],
   baseQuery: customBaseQuery({
+    mockReducerPath: "api/international",
     baseUrl: import.meta.env.VITE_URL_INTERNATIONAL,
     needToken: false,
     extraHeaders: {

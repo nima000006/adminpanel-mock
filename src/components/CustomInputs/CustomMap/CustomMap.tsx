@@ -6,6 +6,8 @@ import { useMapEvents } from "react-leaflet";
 import { MapContainer, MapContainerProps } from "react-leaflet/MapContainer";
 import { Marker } from "react-leaflet/Marker";
 
+import { isMockMode } from "@infra/mock/mockMode";
+
 import CustomTileLayer from "./CustomMapUtil/CustomTileLayer";
 import Div from "../../Renderers/Div/Div";
 import "./_customMap.scss";
@@ -43,11 +45,15 @@ const CustomMap = forwardRef<CustomMapRef, CustomMapProps>(
     },
     ref
   ) => {
+    const demo = isMockMode();
+    const tiles = demo
+      ? "/demo-map-tile.svg"
+      : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
     const [zoomLevel, setZoomLevel] = useState(zoom ?? 13);
     const LocationFinder = () => {
       const map = useMapEvents({
         click: ({ latlng }) => {
-          map.locate();
+          if (!demo) map.locate();
           if (!isReadOnly) {
             setLat?.(latlng?.lat);
             setLng?.(latlng?.lng);
@@ -89,9 +95,9 @@ const CustomMap = forwardRef<CustomMapRef, CustomMapProps>(
           {...mapContainerProps}
         >
           <CustomTileLayer
-            attribution=""
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            fallbackUrl="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution={demo ? "نقشه آزمایشی" : ""}
+            url={tiles}
+            fallbackUrl={tiles}
           />
           <Marker
             position={[lat ?? 35.699739, lng ?? 51.338097]}

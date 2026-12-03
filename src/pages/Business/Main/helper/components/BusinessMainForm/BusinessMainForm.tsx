@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { isMockMode } from "@infra/mock/mockMode";
 import { Button, Select, Upload, Radio, Switch } from "antd";
 import { AiOutlineEdit, AiOutlineUpload } from "react-icons/ai";
 import { useMapEvents } from "react-leaflet";
@@ -259,7 +260,11 @@ const BusinessMainForm = () => {
             >
               <TileLayer
                 attribution=""
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                url={
+                  isMockMode()
+                    ? "/demo-map-tile.svg"
+                    : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                }
               />
               <Marker position={[lat ?? 35.699739, lng ?? 51.338097]}></Marker>
               <LocationFinder />

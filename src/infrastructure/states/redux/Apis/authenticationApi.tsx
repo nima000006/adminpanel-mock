@@ -9,6 +9,7 @@ export const authenticationApi = createApi({
   reducerPath: "api/authentication",
   tagTypes: ["tag/authentication"],
   baseQuery: customBaseQuery({
+    mockReducerPath: "api/authentication",
     baseUrl: import.meta.env.VITE_URL_AUTHENTICATION,
     // extraHeaders: {
     //   "X-Temporary-Token": getFromLocalStorage("tempInfo") ?? "",

@@ -66,6 +66,7 @@ export const authApi = createApi({
   reducerPath: "api/auth",
   tagTypes: ["tag/auth"],
   baseQuery: customBaseQuery({
+    mockReducerPath: "api/auth",
     baseUrl: import.meta.env.VITE_URL_AUTH,
     needToken: false,
   }),

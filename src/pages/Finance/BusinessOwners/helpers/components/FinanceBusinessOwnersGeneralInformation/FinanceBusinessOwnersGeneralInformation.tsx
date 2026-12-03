@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Col, Form, Row } from "antd";
 import { PiCards, PiTable } from "react-icons/pi";
@@ -38,12 +38,7 @@ import EmptyFile from "../../../../../../assets/images/EmptyFile.png";
 import "./_financeBusinessOwnersGeneralInformation.scss";
 
 export type ViewInfoLabelType =
-  | "business"
-  | "province"
-  | "city"
-  | "branch"
-  | "beneficiary"
-  | "service";
+  "business" | "province" | "city" | "branch" | "beneficiary" | "service";
 
 const selectListMockData: { id: number; title: string; key: ViewInfoLabelType }[] = [
   { id: 1, title: "درآمد کسب و کار", key: "business" },
@@ -141,17 +136,33 @@ const FinanceBusinessOwnersGeneralInformation = () => {
     setViewInfoLabel(selected?.key || "business");
   };
 
-  // for validate form
-  form.submit();
-  form.validateFields().then(() => {
-    setIsFormValidate(true);
-  });
+  const validateFilters = () => {
+    void form.validateFields({ validateOnly: true }).then(
+      () => setIsFormValidate(true),
+      () => setIsFormValidate(false)
+    );
+  };
+
+  useEffect(() => {
+    let current = true;
+    void form.validateFields({ validateOnly: true }).then(
+      () => {
+        if (current) setIsFormValidate(true);
+      },
+      () => {
+        if (current) setIsFormValidate(false);
+      }
+    );
+    return () => {
+      current = false;
+    };
+  }, [form]);
 
   //* ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲ Main TSX ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲ */
 
   return (
     <div className="finance-business-owners-general-information-container">
-      <Form form={form}>
+      <Form form={form} onValuesChange={validateFilters}>
         <ToolBox
           className="toolBox"
           centerSide={
@@ -260,7 +271,7 @@ const FinanceBusinessOwnersGeneralInformation = () => {
             <Col xs={24} sm={12} md={12} lg={8}>
               <FinancialIncomeCard
                 title="درآمد تسویه شده (تومان)"
-                amount={9900000000}
+                amount={990000000}
                 percentage={99}
                 color="green"
               />
@@ -268,7 +279,7 @@ const FinanceBusinessOwnersGeneralInformation = () => {
             <Col xs={24} sm={12} md={12} lg={8}>
               <FinancialIncomeCard
                 title="درآمد تسویه نشده (تومان)"
-                amount={1000000000}
+                amount={10000000}
                 percentage={1}
                 color="red"
               />
@@ -296,7 +307,7 @@ const FinanceBusinessOwnersGeneralInformation = () => {
               size="large"
               options={[
                 {
-                  value: "cars",
+                  value: "card",
                   label: "نمایش کارتی",
                   icon: <PiCards />,
                 },
